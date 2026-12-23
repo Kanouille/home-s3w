@@ -1,0 +1,3 @@
+src/decors/scenes
+src/decors/kit.ts
+tests/data/*.json

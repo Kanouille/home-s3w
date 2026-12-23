@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Seuil 1.0 (essai) — page d'accueil en 3D",
+  "version": "0.99.1",
+  "version_name": "1.0.0-beta.1",
+  "description": "Remplace la page Nouvel onglet par un espace en 3D : tes liens rangés dans des lieux reliés par des portes.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_title": "Ajouter cette page à l'espace",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Ajouter la page en cours à l'espace"
+    }
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "favicon",
+    "search",
+    "activeTab"
+  ],
+  "optional_permissions": [
+    "bookmarks",
+    "history"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "sandbox": {
+    "pages": [
+      "embed.html"
+    ]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: http:; child-src https: http: blob: data:; frame-src https: http: blob: data:; worker-src https: blob:; default-src 'self' https: http: data: blob:; style-src 'self' 'unsafe-inline' https: http:; img-src * data: blob:; media-src * data: blob:; font-src * data:; connect-src *"
+  }
+}

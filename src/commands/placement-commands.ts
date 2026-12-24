@@ -1,13 +1,21 @@
 // Actions communes à tous les objets, quel que soit leur type : elles portent sur leurs présences.
 
 import type { Id, Placement, SeuilDocument } from '../domain/document';
-import { cleanAngle, cleanShape, cleanSize, FRAME_SHAPES, ITEM_SHAPES } from '../domain/geometry';
+import type { Spot } from '../domain/blocks';
+import {
+  cleanAngle,
+  cleanBlockSize,
+  cleanMount,
+  cleanShape,
+  cleanSize,
+  FRAME_SHAPES,
+  ITEM_SHAPES,
+} from '../domain/geometry';
 import { shapesOf, typeOf } from '../domain/item-types';
-import type { Layout } from '../domain/layout';
-import { attach, detach, isBroken, moveTo, wouldLoop } from '../domain/placements';
-import { around, readCell, settle, shownLayout } from './arrange';
+import { attach, detach, isBlock, isBroken, moveTo, wouldLoop } from '../domain/placements';
+import { around, readCellFor, settle, shownLayout, spotsOf } from './arrange';
 import { command, refuse } from './command';
-import { cell, getPlace, getPlacements, placementIds, size } from './lookup';
+import { cell, getPlace, getPlacements, mount as mountSchema, placementIds, size } from './lookup';
 import { s } from './schema';
 
 /** Refuse ce que le lieu ne peut pas recevoir. */
@@ -25,9 +33,11 @@ function checkAccepts(
 }
 
 /** Disposition commune d'origine, si toutes les présences viennent du même lieu. */
-function commonLayout(doc: SeuilDocument, placements: readonly Placement[]): Layout | null {
+function commonSpots(doc: SeuilDocument, placements: readonly Placement[]): Map<Id, Spot> | null {
   const placeId = placements[0]?.placeId;
-  return placements.every((p) => p.placeId === placeId) ? shownLayout(doc, placeId) : null;
+  return placements.every((p) => p.placeId === placeId)
+    ? spotsOf(placements, shownLayout(doc, placeId))
+    : null;
 }
 
 function byPlace(placements: readonly Placement[]): Map<Id, Placement[]> {
@@ -41,8 +51,9 @@ function byPlace(placements: readonly Placement[]): Map<Id, Placement[]> {
 function refit(doc: SeuilDocument, placements: readonly Placement[], change: (placement: Placement) => void) {
   for (const [placeId, group] of byPlace(placements)) {
     const shown = shownLayout(doc, placeId);
+    const spots = spotsOf(group, shown);
     group.forEach(change);
-    settle(doc, placeId, new Map(group.map(({ id }) => [id, shown.get(id)!])), shown);
+    settle(doc, placeId, spots, shown);
   }
 }
 
@@ -57,19 +68,21 @@ function addPresences(
   const sources = getPlacements(doc, ids);
   for (const source of sources) if (isBroken(doc, source)) refuse('not-found', source.target.id);
   checkAccepts(doc, placeId, sources, kind);
-  const origin = commonLayout(doc, sources);
+  const origin = commonSpots(doc, sources);
   const shown = shownLayout(doc, placeId);
-  const created = sources.map(({ target, size, shape, angle }) => {
+  const created = sources.map((source) => {
+    const { target, size, shape, angle } = source;
     const copy: Omit<Placement, 'id' | 'placeId'> = { target: { ...target }, kind };
     if (size) copy.size = [...size];
     if (shape) copy.shape = shape;
     if (angle) copy.angle = angle;
+    if (source.cell && isBlock(doc, source)) copy.cell = [...source.cell];
     return attach(doc, placeId, copy);
   });
   if (at) {
-    const moved: Layout | null =
-      origin && new Map(created.map(({ id }, i) => [id, origin.get(sources[i].id)!]));
-    settle(doc, placeId, around(readCell(at), created, moved), shown);
+    const moved = origin && new Map(created.map(({ id }, i) => [id, origin.get(sources[i].id)!]));
+    const spot = { cell: readCellFor(isBlock(doc, created[0]), at) };
+    settle(doc, placeId, around(doc, spot, created, moved), shown);
   }
   return { placementIds: created.map(({ id }) => id) };
 }
@@ -81,16 +94,27 @@ export const placementCommands = {
       ids: placementIds,
       placeId: s.optional(s.id('lieu de destination')),
       at: s.optional(cell),
+      mount: s.optional(mountSchema),
     }),
-    run(doc, { ids, placeId, at }) {
+    run(doc, { ids, placeId, at, mount }) {
       const placements = getPlacements(doc, ids);
       const destination = placeId ?? placements[0].placeId;
       const incoming = placements.filter((p) => p.placeId !== destination);
       checkAccepts(doc, destination, incoming);
-      const origin = commonLayout(doc, placements);
+      const origin = commonSpots(doc, placements);
       const shown = shownLayout(doc, destination);
       for (const { id } of incoming) moveTo(doc, id, destination);
-      if (at) settle(doc, destination, around(readCell(at), placements, origin), shown);
+      if (at) {
+        const [first] = placements;
+        const block = isBlock(doc, first);
+        // Une porte se pose sur un cube, mais ne s'y accroche pas.
+        if (mount && (block || first.target.kind === 'place')) refuse('invalid-params', 'mount');
+        const spot = {
+          cell: readCellFor(block, at),
+          mount: mount && (cleanMount(mount) ?? refuse('invalid-params', 'mount')),
+        };
+        settle(doc, destination, around(doc, spot, placements, origin), shown);
+      }
       return { placeId: destination };
     },
   }),
@@ -122,8 +146,8 @@ export const placementCommands = {
     summary: 'Change la taille de présences.',
     params: s.object({ ids: placementIds, size }),
     run(doc, params) {
-      const cleaned = cleanSize(params.size);
       refit(doc, getPlacements(doc, params.ids), (placement) => {
+        const cleaned = (isBlock(doc, placement) ? cleanBlockSize : cleanSize)(params.size);
         if (cleaned) placement.size = [...cleaned];
         else delete placement.size;
       });

@@ -15,7 +15,18 @@ import {
   type Term,
 } from './document';
 import { cleanImage } from './assets';
-import { cleanAngle, cleanCell, cleanColor, cleanGrid, cleanLook, cleanShape, cleanSize } from './geometry';
+import {
+  cleanAngle,
+  cleanBlockCell,
+  cleanBlockSize,
+  cleanCell,
+  cleanColor,
+  cleanGrid,
+  cleanLook,
+  cleanMount,
+  cleanShape,
+  cleanSize,
+} from './geometry';
 import { cleanFields, MAX_TITLE, titleFor, typeOf } from './item-types';
 import { attach, loopingInstances, placesWithin } from './placements';
 import { repairRelations } from './relations';
@@ -89,17 +100,20 @@ const readPlace = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Place =>
     returnAngle: cleanAngle(raw.returnAngle),
   });
 
-function readPlacement(id: Id, raw: Raw): Placement | null {
+function readPlacement(id: Id, raw: Raw, items: SeuilDocument['items']): Placement | null {
   const target = isRecord(raw.target) ? raw.target : {};
   if ((target.kind !== 'item' && target.kind !== 'place') || !isId(target.id) || !isId(raw.placeId))
     return null;
+  const block = Object.hasOwn(items, target.id) && typeOf(items[target.id].type)?.display === 'block';
+  const cell = block ? cleanBlockCell(raw.cell) : cleanCell(raw.cell);
   return compact({
     id,
     placeId: raw.placeId,
     target: { kind: target.kind, id: target.id },
     kind: raw.kind === 'shortcut' ? 'shortcut' : 'instance',
-    cell: cleanCell(raw.cell),
-    size: cleanSize(raw.size),
+    cell,
+    mount: cell && !block ? cleanMount(raw.mount) : undefined,
+    size: block ? cleanBlockSize(raw.size) : cleanSize(raw.size),
     shape: cleanShape(raw.shape),
     angle: cleanAngle(raw.angle) || undefined,
     lostName: clip(raw.lostName, MAX_TITLE) || undefined,
@@ -147,14 +161,15 @@ export function sanitize(source: unknown): SeuilDocument {
     throw new Error('unknown-format');
   if (!isId(source.homeId)) throw new Error('unknown-format');
   const terms = readTerms(source.terms);
+  const items = table(source.items, (id, raw) => readItem(id, raw, terms));
   const doc: SeuilDocument = {
     format: 'seuil',
     version: 1,
     homeId: source.homeId,
     terms,
-    items: table(source.items, (id, raw) => readItem(id, raw, terms)),
+    items,
     places: table(source.places, (id, raw) => readPlace(id, raw, terms)),
-    placements: table(source.placements, readPlacement),
+    placements: table(source.placements, (id, raw) => readPlacement(id, raw, items)),
   };
   if (!Object.hasOwn(doc.places, doc.homeId)) doc.places[doc.homeId] = newPlace('Accueil', doc.homeId);
   repair(doc);

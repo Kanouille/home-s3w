@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { typeOf } from '../../domain/item-types';
 import { useDoc } from '../../state/document';
 import { useUi, type Panel } from '../../state/ui';
+import { BlockForm } from './BlockForm';
 import { CardForm } from './CardForm';
 import { GateForm } from './GateForm';
 import { EmbedForm, FeedForm, LinkForm } from './ItemForms';
@@ -14,6 +15,7 @@ const ITEM_FORMS: Record<string, ComponentType<{ subject: Subject }>> = {
   photo: PhotoForm,
   feed: FeedForm,
   embed: EmbedForm,
+  block: BlockForm,
 };
 
 /** Un type sans formulaire à lui en a un d'après ses champs. Type inconnu : rien à modifier. */

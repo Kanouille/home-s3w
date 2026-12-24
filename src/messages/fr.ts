@@ -67,6 +67,7 @@ export const itemTypes: Record<string, { name: string; create: string; hint: str
     hover: 'intégration · clic : ouvrir',
   },
   note: { name: 'Note', create: 'Nouvelle note', hint: '', hover: 'note · clic : lire' },
+  block: { name: 'Cube', create: 'Nouveau cube', hint: 'mur, étagère, estrade…', hover: 'cube' },
 };
 
 export const fieldLabels: Record<string, string> = {
@@ -581,10 +582,12 @@ export const t = {
       volume: 'Image à la place de l’icône',
       gate: 'Image sur la porte',
       card: 'Image de la fiche',
+      block: 'Image sur les faces',
     },
     imageHint: {
       volume: 'Remplit la pastille, à la place de l’icône du site.',
       card: 'Portrait, affiche, photo du lieu… Affichée dans l’espace et dans la fiche.',
+      block: 'Affichée entière sur chaque face, recadrée au besoin.',
       gate: 'Affichée sur la porte fermée ; au survol, la porte montre toujours le lieu suivant.',
     },
     replaceImage: 'Remplacer l’image',
@@ -606,6 +609,13 @@ export const t = {
     times: (n: number) => '×' + n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }),
     cells: (n: number) => `${n} cases`,
     levels: (n: number) => plural(n, 'niveau', 'niveaux'),
+    block: 'Cube',
+    blockCells: (n: number) => plural(n, 'case'),
+    blockLevels: (n: number) => plural(n, 'niveau', 'niveaux'),
+    opacity: 'Opacité',
+    percent: (n: number) => `${Math.round(n * 100)} %`,
+    blockSolid: 'Les objets lâchés dessus s’y posent ; contre un côté plat, ils s’y accrochent.',
+    blockHollow: 'Translucide et assez grand pour contenir des objets : ils y entrent au lieu de s’y poser.',
     keepRatio: 'Garder les proportions',
     normalSize: 'Taille normale',
     originalShape: 'Forme d’origine',
@@ -782,6 +792,17 @@ export const t = {
           [['Ctrl', 'X'], 'Couper l’élément survolé : il va dans le panier, en bas'],
           [['Ctrl', 'V'], 'Coller sous le curseur, ou dans la porte survolée'],
           [['Suppr'], 'Supprimer l’élément survolé (annulable)'],
+        ],
+      },
+      {
+        title: 'Les cubes (mode Modifier)',
+        rows: [
+          [
+            ['Glisser'],
+            'Déplacer au quart de case ; il monte sur les autres, ou passe dessous s’il y a la place',
+          ],
+          [['Maj', 'Glisser'], 'Régler la hauteur librement (ou Page ↑ ↓ en glissant)'],
+          [['Glisser un élément'], 'Sur un cube, il s’y pose ; contre un côté, il s’y accroche'],
         ],
       },
       {

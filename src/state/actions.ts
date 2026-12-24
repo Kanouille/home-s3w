@@ -7,6 +7,7 @@ import { readHistory } from '../browser/history';
 import { askPermission, downloadJson, openUrl, pickFile } from '../browser/platform';
 import type { CommandName, ParamsOf, ValueOf } from '../commands';
 import type { Call, Result } from '../commands/session';
+import { blocksIn, stackLevel } from '../domain/blocks';
 import {
   emptyDocument,
   type Cell,
@@ -15,9 +16,12 @@ import {
   type Placement,
   type TargetRef,
 } from '../domain/document';
+import { NORMAL_SIZE } from '../domain/geometry';
 import { typeOf } from '../domain/item-types';
+import { placeFloor } from '../domain/layout';
 import {
   instancesOf,
+  isBlock,
   isBroken,
   placementsIn,
   placesWithin,
@@ -171,7 +175,9 @@ export function openItem(item: Item, newTab = false) {
 }
 
 export const nameOf = (placement: Placement) =>
-  targetName(getView(), placement.target) || placement.lostName || t.common.untitled;
+  targetName(getView(), placement.target) ||
+  placement.lostName ||
+  (isBlock(getView(), placement) ? typeName('block') : t.common.untitled);
 export const placementNamed = (id: Id) => {
   const placement = getView().placements[id];
   return placement ? nameOf(placement) : '';
@@ -210,8 +216,16 @@ function whereToAdd(at: Cell | undefined) {
   const termId = hereTerm();
   return { at: isTagPlace(herePlace()) ? undefined : at, tags: termId ? [termId] : undefined };
 }
+/** Un nouveau cube se pose sur ceux qui occupent déjà l'endroit visé, au lieu de s'y confondre. */
+function onStack([x, , z]: Cell): Cell {
+  const doc = getView();
+  const placeId = herePlace();
+  const floor = placeFloor(doc, doc.places[placeId]);
+  const level = stackLevel(blocksIn(doc, placeId, floor), [x, 0, z], NORMAL_SIZE);
+  return [x, level + 1 <= floor.levels ? level : 0, z];
+}
 export function addItem(type: string, at = sceneCells.aimed()) {
-  const where = { placeId: storePlace(), ...whereToAdd(at) };
+  const where = { placeId: storePlace(), ...whereToAdd(type === 'block' && at ? onStack(at) : at) };
   // Une note s'écrit d'abord ; son volet vient ensuite, au besoin.
   if (type === 'note') openDialog({ kind: 'new-note', ...where });
   else openPanel({ kind: 'new-item', type, ...where });
@@ -321,10 +335,11 @@ export function untagObjects(targets: TargetRef[], termId: Id, withPrecise = fal
 
 // ---------- Sélection ----------
 
-/** Un objet se sélectionne ; la porte d'un terme, non. */
+/** Un objet se sélectionne ; la porte d'un terme, non. Un cube, seulement en mode Modifier. */
 export const isSelectable = (id: Id) => {
-  const target = getView().placements[id]?.target;
-  return !!target && !termOf(target.id);
+  const placement = getView().placements[id];
+  if (!placement || termOf(placement.target.id)) return false;
+  return ui().mode === 'edit' || !isBlock(getView(), placement);
 };
 export const selectAll = () =>
   setSelection(placementsIn(getView(), herePlace()).flatMap(({ id }) => (isSelectable(id) ? [id] : [])));

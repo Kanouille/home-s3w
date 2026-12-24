@@ -113,7 +113,12 @@ function Ground({ floor, colors, depth, visible, decor, onPick }: GroundProps) {
   };
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -3]} {...handlers}>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.01, -3]}
+        userData={{ isGround: true }}
+        {...handlers}
+      >
         <circleGeometry args={[Math.max(70, depth + 40), 64]} />
         <meshBasicMaterial color={colors.floor} visible={visible} />
       </mesh>

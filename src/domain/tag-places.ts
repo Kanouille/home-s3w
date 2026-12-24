@@ -8,20 +8,20 @@
 
 import { DEFAULT_GRID, type Grid, type Id, type Placement, type Place, type SeuilDocument } from './document';
 import { bodiesIn, growToFit, placeFloor } from './layout';
+import { generatedId } from './placements';
 import { fold } from './text';
+
+export { isGenerated } from './placements';
 
 /** Le lieu « Tags », derrière la porte de l'Accueil. */
 export const TAGS_ID = 'tags';
 const TERM = 'term:';
-const GENERATED = 'tagged:';
 
 export const termPlaceId = (termId: Id): Id => TERM + termId;
 /** Terme que montre un lieu ; null pour un lieu ordinaire, ou « Tags ». */
 export const termOf = (placeId: Id): Id | null =>
   placeId.startsWith(TERM) ? placeId.slice(TERM.length) : null;
 export const isTagPlace = (placeId: Id) => placeId === TAGS_ID || placeId.startsWith(TERM);
-/** Présence déduite des tags : elle ne se déplace pas et n'est pas enregistrée. */
-export const isGenerated = (placementId: Id) => placementId.startsWith(GENERATED);
 
 const views = new WeakMap<SeuilDocument, SeuilDocument>();
 
@@ -34,7 +34,7 @@ export function withTagPlaces(doc: SeuilDocument, tagsName = 'Tags'): SeuilDocum
 
   const addPlace = (id: Id, name: string, content: Pick<Placement, 'target' | 'kind'>[]) => {
     const placementIds = content.map(({ target, kind }) => {
-      const placement: Placement = { id: `${GENERATED}${id}/${target.id}`, placeId: id, target, kind };
+      const placement: Placement = { id: generatedId(id, target.id), placeId: id, target, kind };
       view.placements[placement.id] = placement;
       return placement.id;
     });

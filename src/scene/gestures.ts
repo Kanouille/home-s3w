@@ -2,13 +2,25 @@
 
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Plane, Vector3, type Group } from 'three';
+import { Plane, Vector3, type Camera, type Group } from 'three';
+import {
+  castOnBlocks,
+  landOn,
+  openCell,
+  positionOf,
+  restOn,
+  sameCell,
+  type Block,
+  type Spot,
+} from '../domain/blocks';
 import type { Cell } from '../domain/document';
 import { CELL, clampToFloor, LEVEL_HEIGHT, toWorld, type Floor } from '../domain/layout';
 import { isZoneActive, useHover, useUi, type Target } from '../state/ui';
 
-type PointerEv = ThreeEvent<PointerEvent>;
-type Handlers = Partial<Record<'onPointerDown' | 'onPointerMove' | 'onPointerUp', (e: PointerEv) => void>> & {
+export type PointerEv = ThreeEvent<PointerEvent>;
+export type Handlers = Partial<
+  Record<'onPointerDown' | 'onPointerMove' | 'onPointerUp', (e: PointerEv) => void>
+> & {
   onPointerCancel?: () => void;
 };
 
@@ -19,6 +31,9 @@ export const movedSince = (from: { x: number; y: number }, e: { clientX: number;
 
 /** Damier du lieu dessiné : borne le glisser. */
 export const FloorContext = createContext<Floor | null>(null);
+const NO_BLOCKS: readonly Block[] = [];
+/** Cubes du lieu dessiné : on s'y pose et on s'y accroche. */
+export const BlocksContext = createContext(NO_BLOCKS);
 
 /**
  * Clic droit sans glisser : menu contextuel. En glissant, il décale la vue. claimed : relâchement pris
@@ -70,12 +85,12 @@ export const withButtons = (handlers: Handlers, target: Target, onMiddle: () => 
   },
 });
 
-type Controls = { enabled: boolean } | null;
-const release = (controls: Controls) => {
+export type Controls = { enabled: boolean } | null;
+export const release = (controls: Controls) => {
   if (controls) controls.enabled = !isZoneActive();
   document.body.style.cursor = '';
 };
-const capture = (e: PointerEv, controls: Controls) => {
+export const capture = (e: PointerEv, controls: Controls) => {
   e.stopPropagation();
   grabbed.event = e.nativeEvent;
   (e.target as unknown as Element).setPointerCapture(e.pointerId);
@@ -84,56 +99,103 @@ const capture = (e: PointerEv, controls: Controls) => {
 };
 
 const UP = new Vector3(0, 1, 0);
-const sameCell = (a: Cell, b: Cell) => a.every((n, i) => n === b[i]);
+
+/** Page ↑ ↓ pendant un appui. first : la touche vient d'être enfoncée, et non répétée. Rend de quoi arrêter. */
+export function listenPageKeys(onStep: (step: 1 | -1, first: boolean) => void): () => void {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    onStep(e.key === 'PageUp' ? 1 : -1, !e.repeat);
+  };
+  window.addEventListener('keydown', onKey, true);
+  return () => window.removeEventListener('keydown', onKey, true);
+}
+
+/** Point visé dans le plan vertical face à la caméra qui passe par through ; null s'il n'y en a pas. */
+export function aimVertically(e: PointerEv, camera: Camera, through: Vector3): Vector3 | null {
+  const { x, z } = camera.position;
+  const normal = new Vector3(x - through.x, 0, z - through.z).normalize();
+  return e.ray.intersectPlane(new Plane().setFromNormalAndCoplanarPoint(normal, through), new Vector3());
+}
+/** Point visé à une hauteur donnée. */
+export const aimLevel = (e: PointerEv, height: number): Vector3 | null =>
+  e.ray.intersectPlane(new Plane(UP, -height), new Vector3());
+
+const inCells = ({ x, y, z }: Vector3): Cell => [x / CELL, y / LEVEL_HEIGHT, z / CELL];
+
+/** Ce qu'un objet trouve en chemin : tout cube, le dessus des cubes seulement, ou rien que le sol. */
+type Lands = 'anywhere' | 'on-top' | 'on-floor';
+
+interface DragOptions {
+  spot: Spot;
+  /** Hauteur où l'objet est saisi, au-dessus de son niveau. */
+  grabY: number;
+  lands: Lands;
+  onDrop: (spot: Spot) => void;
+  onTap: (e: PointerEv) => void;
+}
 
 /**
  * Glisser sur le damier, au même niveau ; avec Maj, ou Page ↑ ↓ pendant l'appui, d'un niveau à l'autre.
- * Un appui sans mouvement ni touche est un clic (onTap). grabY : hauteur où l'objet est saisi.
+ * En chemin, l'objet monte sur les cubes et s'accroche à leurs côtés. Un appui sans mouvement ni touche
+ * est un clic (onTap).
  */
-export function useDrag(
-  cell: Cell,
-  grabY: number,
-  onDrop: (cell: Cell) => void,
-  onTap: (e: PointerEv) => void,
-) {
-  const [live, setLive] = useState<Cell | null>(null);
+export function useDrag({ spot, grabY, lands, onDrop, onTap }: DragOptions) {
+  const [live, setLive] = useState<Spot | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const dragging = useRef(false);
+  /** Niveau suivi hors des cubes. */
+  const base = useRef(0);
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as Controls;
   const floor = useContext(FloorContext)!;
-  const tools = useMemo(() => ({ plane: new Plane(), hit: new Vector3(), normal: new Vector3() }), []);
+  const surfaces = useContext(BlocksContext);
+  const blocks = lands === 'on-floor' ? NO_BLOCKS : surfaces;
   // Lus par l'écouteur du clavier, qui vit le temps d'un appui.
-  const current = useRef<Cell>(cell);
-  current.current = live ?? cell;
+  const current = useRef<Spot>(spot);
+  current.current = live ?? spot;
   const stopKeys = useRef<(() => void) | null>(null);
   useEffect(() => () => stopKeys.current?.(), []);
 
+  const show = (cell: Cell) => {
+    current.current = { cell, mount: restOn(blocks, cell) };
+    setLive(current.current);
+  };
   const begin = () => {
     dragging.current = true;
     document.body.style.cursor = 'grabbing';
   };
   const end = () => {
     stopKeys.current?.();
+    stopKeys.current = null;
     start.current = null;
     dragging.current = false;
     release(controls);
   };
-  const listenKeys = () => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (e.repeat && !dragging.current) return;
-      const [x, level, z] = current.current;
-      begin();
-      setLive((current.current = clampToFloor(floor, [x, level + (e.key === 'PageUp' ? 1 : -1), z])));
-    };
-    window.addEventListener('keydown', onKey, true);
-    stopKeys.current = () => {
-      window.removeEventListener('keydown', onKey, true);
-      stopKeys.current = null;
-    };
+  const toLevel = (level: number) => {
+    const [x, , z] = current.current.cell;
+    const cell = clampToFloor(floor, [x, level, z]);
+    base.current = cell[1];
+    show(cell);
+  };
+
+  /** Le pied de l'objet suit la souris : c'est lui qui rencontre un cube, ou le niveau suivi. */
+  const follow = (e: PointerEv) => {
+    const foot = e.ray.origin.clone().setY(e.ray.origin.y - grabY);
+    const ground = base.current * LEVEL_HEIGHT;
+    const reach = (ground - foot.y) / e.ray.direction.y;
+    const hit = castOnBlocks(blocks, inCells(foot), inCells(e.ray.direction));
+    if (hit && (reach <= 0 || hit.distance < reach)) {
+      // Contre un côté, c'est le centre de l'objet qui compte.
+      if (hit.axis !== 1) hit.point[1] += grabY / LEVEL_HEIGHT;
+      const landed = landOn(blocks, hit, floor, lands === 'anywhere');
+      if (landed) return setLive(landed);
+    }
+    const aimed = aimLevel(e, ground + grabY);
+    if (!aimed) return;
+    const cell = clampToFloor(floor, [Math.round(aimed.x / CELL), base.current, Math.round(aimed.z / CELL)]);
+    show(openCell(blocks, floor, cell));
   };
 
   const handlers: Handlers = {
@@ -141,8 +203,14 @@ export function useDrag(
       if (e.button !== 0) return;
       capture(e, controls);
       start.current = { x: e.clientX, y: e.clientY };
+      // Pris sur un cube, il redescend au sol en le quittant.
+      base.current = spot.mount ? 0 : spot.cell[1];
       stopKeys.current?.();
-      listenKeys();
+      stopKeys.current = listenPageKeys((step, first) => {
+        if (!first && !dragging.current) return;
+        begin();
+        toLevel(current.current.cell[1] + step);
+      });
     },
     onPointerMove(e) {
       if (!start.current) return;
@@ -151,19 +219,9 @@ export function useDrag(
         if (!movedSince(start.current, e)) return;
         begin();
       }
-      const [cx, level, cz] = live ?? cell;
-      const [wx, wy, wz] = toWorld([cx, level, cz]);
-      const { plane, hit, normal } = tools;
-      if (e.shiftKey) {
-        normal.set(camera.position.x - wx, 0, camera.position.z - wz).normalize();
-        plane.setFromNormalAndCoplanarPoint(normal, hit.set(wx, wy, wz));
-        if (!e.ray.intersectPlane(plane, hit)) return;
-        setLive(clampToFloor(floor, [cx, Math.round((hit.y - grabY) / LEVEL_HEIGHT), cz]));
-      } else {
-        plane.set(UP, -(wy + grabY));
-        if (!e.ray.intersectPlane(plane, hit)) return;
-        setLive(clampToFloor(floor, [Math.round(hit.x / CELL), level, Math.round(hit.z / CELL)]));
-      }
+      if (!e.shiftKey) return follow(e);
+      const aimed = aimVertically(e, camera, new Vector3(...toWorld(positionOf(current.current))));
+      if (aimed) toLevel(Math.round((aimed.y - grabY) / LEVEL_HEIGHT));
     },
     onPointerUp(e) {
       if (!start.current) return;
@@ -172,7 +230,9 @@ export function useDrag(
       const moved = dragging.current;
       end();
       if (!moved) return onTap(e);
-      if (live && !sameCell(live, cell)) onDrop(live);
+      const isSame =
+        live && sameCell(positionOf(live), positionOf(spot)) && live.mount?.facing === spot.mount?.facing;
+      if (live && !isSame) onDrop(live);
       setLive(null);
     },
     onPointerCancel() {

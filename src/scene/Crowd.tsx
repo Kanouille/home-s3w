@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Color, Matrix4, Quaternion, Vector3, type InstancedMesh } from 'three';
 import { ITEM_SHAPES, knownShape } from '../domain/geometry';
 import { typeOf } from '../domain/item-types';
+import { positionOf } from '../domain/blocks';
 import { FLOAT_HEIGHT, toWorld } from '../domain/layout';
 import { DANGER, SELECTED, type ItemEntry } from './entry';
 import {
@@ -39,8 +40,8 @@ export function Crowd({ entries, colors, renderNear, onTap, onMiddle }: CrowdPro
   const pickedFrom = useRef(new Vector3(Infinity, 0, 0));
   const positions = useMemo(
     () =>
-      entries.map(({ cell }) => {
-        const [x, y, z] = toWorld(cell);
+      entries.map(({ spot }) => {
+        const [x, y, z] = toWorld(positionOf(spot));
         return new Vector3(x, y + FLOAT_HEIGHT, z);
       }),
     [entries],

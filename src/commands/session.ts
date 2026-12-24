@@ -99,7 +99,7 @@ export class Session {
           doc.places[placeId].name = name;
           const shown = at && shownLayout(doc, parentId);
           const gate = attach(doc, parentId, { target: { kind: 'place', id: placeId }, kind: 'instance' });
-          if (at && shown) settle(doc, parentId, new Map([[gate.id, readCell(at)]]), shown);
+          if (at && shown) settle(doc, parentId, new Map([[gate.id, { cell: readCell(at) }]]), shown);
         }),
         true,
       );

@@ -50,8 +50,11 @@ export interface FieldDefinition {
 export interface ItemType {
   id: string;
   fields: readonly FieldDefinition[];
-  /** volume : objet en relief · picture : image encadrée · screen : écran qui montre un aperçu. */
-  display: 'volume' | 'picture' | 'screen';
+  /**
+   * volume : objet en relief · picture : image encadrée · screen : écran qui montre un aperçu ·
+   * block : volume de décor, sans rien à ouvrir.
+   */
+  display: 'volume' | 'picture' | 'screen' | 'block';
   /** Son écran montre l'image associée (portrait, affiche…). */
   portrait?: boolean;
   /** Titre à défaut de titre saisi. */
@@ -154,6 +157,12 @@ export const ITEM_TYPES: readonly ItemType[] = [
       ...COMMON,
     ],
   },
+  // Cube de structure (voir blocks.ts). Sans opacité enregistrée, il est opaque.
+  {
+    id: 'block',
+    display: 'block',
+    fields: [{ key: 'opacity', kind: 'number', range: [0.1, 1] }, ...COMMON],
+  },
 ];
 
 export const MAX_TITLE = 60;
@@ -163,7 +172,7 @@ export const typeOf = (id: string): ItemType | undefined => byId.get(id);
 
 /** Formes permises : un volume pour un objet en relief, un contour pour une image ou un écran. */
 export const shapesOf = (type: ItemType | undefined): readonly string[] =>
-  type && type.display !== 'volume' ? FRAME_SHAPES : ITEM_SHAPES;
+  type?.display === 'picture' || type?.display === 'screen' ? FRAME_SHAPES : ITEM_SHAPES;
 
 /** Chiffres et ponctuation usuelle, éventuel poste compris : « +33 6 12 34 56 78 ». */
 const PHONE = /^\+?[\d\s().,/#*-]{2,39}$/;

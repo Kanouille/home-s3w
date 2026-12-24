@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import { DEFAULT_GRID, type Grid, type Id, type Size } from '../../domain/document';
-import { FLOOR_SHAPES, GRID_LIMITS, knownShape, NORMAL_SIZE, SIZE_LIMITS } from '../../domain/geometry';
+import {
+  BLOCK_LIMITS,
+  FLOOR_SHAPES,
+  GRID_LIMITS,
+  knownShape,
+  NORMAL_SIZE,
+  SIZE_LIMITS,
+} from '../../domain/geometry';
 import { placesWithin } from '../../domain/placements';
 import { placePaths } from '../../domain/trail';
 import { shapes as shapeNames, t } from '../../messages/fr';
@@ -36,7 +43,7 @@ export function LocationSelect({ value, onChange, moved }: LocationProps) {
   );
 }
 
-interface SliderProps {
+export interface SliderProps {
   label: string;
   value: number;
   range: readonly [min: number, max: number];
@@ -45,12 +52,17 @@ interface SliderProps {
   onChange: (n: number) => void;
 }
 
-function Slider({ label, value, range: [min, max], step = 1, format, onChange }: SliderProps) {
+export function Slider({ label, value, range: [min, max], step = 1, format, onChange }: SliderProps) {
   return (
     <label className="slider">
       <span>{label}</span>
       <output>{format(value)}</output>
-      <input type="range" {...{ min, max, step, value }} onChange={(e) => onChange(Number(e.target.value))} />
+      <input
+        type="range"
+        {...{ min, max, step, value }}
+        aria-valuetext={format(value)}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
     </label>
   );
 }
@@ -94,6 +106,33 @@ const SIZE_AXES = [
   [t.editor.height, 1],
 ] as const;
 
+/** Valeurs permises sur chaque axe de Size, et façon de les écrire. */
+export interface SizeScale {
+  stops: readonly [readonly number[], readonly number[], readonly number[]];
+  format: (n: number, axis: number) => string;
+}
+const range = (min: number, max: number, step: number) =>
+  Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Number((min + i * step).toFixed(2)));
+
+const TIMES = range(SIZE_LIMITS.min, SIZE_LIMITS.max, SIZE_LIMITS.step);
+const NORMAL_SCALE: SizeScale = { stops: [TIMES, TIMES, TIMES], format: t.editor.times };
+
+/** Un cube : fin d'abord, par vingtièmes, puis par quarts jusqu'aux dimensions du lieu. */
+export function blockScale({ width, depth, levels }: Grid): SizeScale {
+  const upTo = (max: number) => [
+    ...range(BLOCK_LIMITS.min, 0.25, BLOCK_LIMITS.step),
+    ...range(0.5, max, 0.25),
+  ];
+  return {
+    stops: [upTo(width), upTo(levels), upTo(depth)],
+    format: (n, axis) => (axis === 1 ? t.editor.blockLevels(n) : t.editor.blockCells(n)),
+  };
+}
+
+/** Rang de la valeur permise la plus proche. */
+const nearestStop = (stops: readonly number[], n: number) =>
+  stops.reduce((best, stop, i) => (Math.abs(stop - n) < Math.abs(stops[best] - n) ? i : best), 0);
+
 export interface Form {
   size: Size;
   shape: string;
@@ -103,18 +142,25 @@ interface ShapeFieldsProps {
   form: Form;
   shapes: readonly string[];
   defaultShape: string;
+  scale?: SizeScale;
   onChange: (form: Form) => void;
 }
 
 /** Onglet Forme d'une présence : sa forme et sa taille. */
-export function ShapeFields({ form, shapes, defaultShape, onChange }: ShapeFieldsProps) {
+export function ShapeFields({
+  form,
+  shapes,
+  defaultShape,
+  scale = NORMAL_SCALE,
+  onChange,
+}: ShapeFieldsProps) {
   const [keepRatio, setKeepRatio] = useState(false);
   const { size, shape } = form;
-  const { min, max, step } = SIZE_LIMITS;
-  const snap = (n: number) => Math.max(min, Math.min(max, Math.round(n / step) * step));
   const resize = (axis: number, n: number) => {
     const ratio = n / size[axis];
-    const next = size.map((v, i) => (i === axis ? n : keepRatio ? snap(v * ratio) : v)) as Size;
+    const next = size.map((v, i) =>
+      i === axis ? n : keepRatio ? scale.stops[i][nearestStop(scale.stops[i], v * ratio)] : v,
+    ) as Size;
     onChange({ ...form, size: next });
   };
   return (
@@ -129,11 +175,10 @@ export function ShapeFields({ form, shapes, defaultShape, onChange }: ShapeField
         <Slider
           key={axis}
           label={label}
-          value={size[axis]}
-          range={[min, max]}
-          step={step}
-          format={t.editor.times}
-          onChange={(n) => resize(axis, n)}
+          value={nearestStop(scale.stops[axis], size[axis])}
+          range={[0, scale.stops[axis].length - 1]}
+          format={() => scale.format(size[axis], axis)}
+          onChange={(i) => resize(axis, scale.stops[axis][i])}
         />
       ))}
       <label className="zone-toggle">

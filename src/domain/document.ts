@@ -10,7 +10,7 @@
 
 export type Id = string;
 
-/** Case du damier : [colonne x, niveau, rangée z]. */
+/** Case du damier : [colonne x, niveau, rangée z]. Entière, sauf pour un cube (voir blocks.ts). */
 export type Cell = [number, number, number];
 /** Taille en multiples de la taille normale : [largeur, hauteur, profondeur]. */
 export type Size = [number, number, number];
@@ -64,6 +64,13 @@ export interface Place extends Taggable {
   returnAngle?: number;
 }
 
+/** Écart d'un objet à sa case, quand il est posé sur un cube ou accroché à l'un de ses côtés. */
+export interface Mount {
+  offset: Cell;
+  /** Accroché : côté vers lequel il regarde, en degrés. Il n'occupe alors aucune case. */
+  facing?: number;
+}
+
 export interface TargetRef {
   kind: 'item' | 'place';
   id: Id;
@@ -80,7 +87,11 @@ export interface Placement {
   placeId: Id;
   target: TargetRef;
   kind: 'instance' | 'shortcut';
+  /** Pour un cube, milieu de sa base. */
   cell?: Cell;
+  /** Vaut pour la case enregistrée : une présence montrée ailleurs, faute de place, n'en tient pas compte. */
+  mount?: Mount;
+  /** Pour un cube, ses dimensions : largeur et profondeur en cases, hauteur en niveaux. */
   size?: Size;
   shape?: string;
   /** Orientation d'une porte, en degrés (1 à 359 ; absente : 0). */

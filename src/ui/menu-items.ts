@@ -32,6 +32,7 @@ const TYPE_ICONS: Record<string, IconName> = {
   feed: 'rss',
   embed: 'embed',
   note: 'note',
+  block: 'cube',
   contact: 'person',
   event: 'calendar',
   location: 'pin',
@@ -135,6 +136,7 @@ function exchangeItems(item: Item): MenuItem[] {
 function openItems(item: Item): MenuItem[] {
   const url = item.fields.url ? String(item.fields.url) : '';
   const display = typeOf(item.type)?.display;
+  if (display === 'block') return [];
   const open = () => actions.openItem(item);
   const card: MenuItem = {
     label: t.card.open,

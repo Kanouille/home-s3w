@@ -18,5 +18,11 @@ export const getTargets = (doc: SeuilDocument, targets: readonly TargetRef[]): (
 
 export const placementIds = s.list(s.id('identifiant de présence'));
 export const targetRefs = s.list(s.object({ kind: s.oneOf('item', 'place'), id: s.id() }));
-export const cell = s.triple('case [colonne, niveau, rangée]');
-export const size = s.triple('largeur, hauteur, profondeur, de 0,25 à 4 (1 : taille normale)');
+export const cell = s.triple('case [colonne, niveau, rangée], entière sauf pour un cube');
+export const size = s.triple(
+  'largeur, hauteur, profondeur, de 0,25 à 4 (1 : taille normale) ; cube : en cases et en niveaux, dès 0,05',
+);
+export const mount = s.object({
+  offset: s.triple('écart à la case'),
+  facing: s.number('côté du cube où il est accroché, en degrés : 0, 90, 180 ou 270'),
+});

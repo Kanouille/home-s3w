@@ -45,6 +45,8 @@ export interface Style {
 export interface Draft {
   size?: Size;
   shape?: string;
+  /** Opacité d'un cube. */
+  opacity?: number;
   style?: Style;
   grid?: { placeId: Id; grid: Grid };
   look?: { placeId: Id; look: Look };

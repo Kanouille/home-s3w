@@ -1,16 +1,23 @@
 // Placement sur le damier : quelles cases un élément occupe, où il va quand il n'a pas de case.
 // Repris de la v0.29 (lib/space.ts). Aucune dépendance à three.js ni au navigateur.
 
-import type { Cell, Grid, Id, Place, SeuilDocument, Size } from './document';
-import { FLOOR_SHAPES, GRID_LIMITS, knownShape, NORMAL_SIZE, type FloorShape } from './geometry';
+import { boxOf, fitBlock, isBuried, isHollow, opacityOf, sameCell, type Block, type Spot } from './blocks';
+import type { Cell, Grid, Id, Place, Placement, SeuilDocument, Size } from './document';
+import {
+  CELL,
+  cleanSize,
+  FLOAT_HEIGHT,
+  FLOOR_SHAPES,
+  GRID_LIMITS,
+  knownShape,
+  LEVEL_HEIGHT,
+  NORMAL_SIZE,
+  type FloorShape,
+} from './geometry';
 import { typeOf } from './item-types';
-import { placementsIn } from './placements';
+import { isBlock, placementsIn } from './placements';
 
-/** Côté d'une case et hauteur d'un niveau, en unités de la scène. */
-export const CELL = 1.6;
-export const LEVEL_HEIGHT = 1.1;
-/** Hauteur du centre d'un élément au-dessus de son niveau. */
-export const FLOAT_HEIGHT = 1;
+export { CELL, FLOAT_HEIGHT, LEVEL_HEIGHT };
 export const GATE_WIDTH = 1.5;
 export const GATE_HEIGHT = 2.3;
 export const GATE_THICKNESS = 0.14;
@@ -142,8 +149,12 @@ export function clampToFloor(floor: Floor, [x, level, z]: Cell): Cell {
 /** Ce que le placement a besoin de savoir d'une présence. */
 export interface Body {
   id: Id;
-  kind: 'gate' | 'item';
+  kind: 'gate' | 'item' | 'block';
   cell?: Cell;
+  /** Accroché à un cube : il garde sa position, sans occuper de case. */
+  hung?: boolean;
+  /** Cube qui cache ce qu'il contient. */
+  solid?: boolean;
   size: Size;
   angle: number;
   /** Largeur à taille normale (élément seulement). */
@@ -164,17 +175,44 @@ const WIDTHS = { volume: VOLUME_DIAMETER, picture: PICTURE_WIDTH, screen: SCREEN
 
 export function bodiesIn(doc: SeuilDocument, placeId: Id): Body[] {
   return placementsIn(doc, placeId).map((placement) => {
-    const item = placement.target.kind === 'item' ? doc.items[placement.target.id] : undefined;
+    const { id, target, angle = 0 } = placement;
+    const item = target.kind === 'item' ? doc.items[target.id] : undefined;
+    const size = sizeOf(doc, placement);
+    if (isBlock(doc, placement))
+      return {
+        id,
+        kind: 'block',
+        cell: placement.cell,
+        size,
+        angle,
+        width: 1,
+        solid: !isHollow(opacityOf(item), size),
+      };
+    const display = item && typeOf(item.type)?.display;
     return {
-      id: placement.id,
-      kind: placement.target.kind === 'place' ? 'gate' : 'item',
-      cell: placement.cell,
-      size: placement.size ?? NORMAL_SIZE,
-      angle: placement.angle ?? 0,
-      width: WIDTHS[(item && typeOf(item.type)?.display) ?? 'volume'],
+      id,
+      kind: target.kind === 'place' ? 'gate' : 'item',
+      cell: placement.cell?.map(Math.round) as Cell | undefined,
+      hung: placement.mount?.facing !== undefined && !!placement.cell,
+      size,
+      angle,
+      width: WIDTHS[display && display !== 'block' ? display : 'volume'],
     };
   });
 }
+
+/** Taille montrée. Un raccourci rompu peut garder les dimensions d'un cube disparu : on les borne. */
+export const sizeOf = (doc: SeuilDocument, { target, size }: Placement): Size =>
+  (target.kind === 'item' && !doc.items[target.id] ? cleanSize(size) : size) ?? NORMAL_SIZE;
+
+/** Où une présence est montrée, d'après la case que lui donne la disposition. */
+export const spotOf = ({ cell: own, mount }: Placement, cell: Cell): Spot =>
+  mount && own && sameCell(own, cell) ? { cell, mount } : { cell };
+
+/** Ni un cube ni ce qui y est accroché n'occupent de case : ils sont là où on les a mis. */
+const isLoose = ({ kind, hung }: Body) => kind === 'block' || !!hung;
+const looseCell = ({ kind, size }: Body, floor: Floor, cell: Cell = [0, 0, 0]): Cell =>
+  kind === 'block' ? fitBlock(floor, cell, size) : cell;
 
 /** Cases débordées de part et d'autre du centre (un débord d'environ 0,1 case est toléré). */
 const overhang = (cells: number) => Math.max(0, Math.ceil((cells - 1.2) / 2));
@@ -217,8 +255,24 @@ const RETURN_GATE: Footprint = { columns: 0, rows: 0, low: 0, high: gateLevels(1
 /** Cases prises d'un lieu. */
 class Occupancy {
   private taken = new Set<string>();
+  /** Cubes qui cachent : on ne range rien dedans sans qu'on l'ait demandé. */
+  private walls: Block[];
 
-  constructor(private floor: Floor) {}
+  constructor(
+    private floor: Floor,
+    bodies: readonly Body[],
+  ) {
+    this.walls = bodies
+      .filter(({ kind, solid }) => kind === 'block' && solid)
+      .map((body) => ({
+        id: body.id,
+        ...boxOf(looseCell(body, floor, body.cell), body.size),
+        solid: true,
+        flat: true,
+      }));
+  }
+
+  isHidden = (cell: Cell) => this.walls.length > 0 && isBuried(this.walls, cell);
 
   /** overflow : autorise les rangées de débordement, derrière le damier. */
   isFree([x, level, z]: Cell, foot: Footprint, overflow = false): boolean {
@@ -254,7 +308,7 @@ class Occupancy {
       for (let x = floor.minX; x <= floor.maxX; x++) {
         for (let z = floor.minZ; z <= floor.maxZ; z++) {
           const distance = (x - from[0]) ** 2 + (z - from[2]) ** 2 + 4 * (level - from[1]) ** 2;
-          if (distance < bestDistance && this.isFree([x, level, z], foot)) {
+          if (distance < bestDistance && this.isFree([x, level, z], foot) && !this.isHidden([x, level, z])) {
             bestDistance = distance;
             best = [x, level, z];
           }
@@ -298,8 +352,8 @@ function* gateCandidates(floor: Floor): Generator<Cell> {
   for (let z = floor.minZ - 1; ; z--) for (const x of centerOut(reach)) yield [x, 0, z];
 }
 
-function occupancyOf(floor: Floor): Occupancy {
-  const occupancy = new Occupancy(floor);
+function occupancyOf(floor: Floor, bodies: readonly Body[]): Occupancy {
+  const occupancy = new Occupancy(floor, bodies);
   occupancy.take(floor.returnCell, RETURN_GATE);
   return occupancy;
 }
@@ -311,14 +365,16 @@ export type Layout = Map<Id, Cell>;
  * damier est plein, les rangées de débordement prennent la suite : personne ne reste sans place.
  */
 export function layOut(bodies: readonly Body[], floor: Floor): Layout {
-  const occupancy = occupancyOf(floor);
+  const occupancy = occupancyOf(floor, bodies);
   const layout: Layout = new Map();
+  for (const body of bodies) if (isLoose(body)) layout.set(body.id, looseCell(body, floor, body.cell));
   const feet = new Map(bodies.map((body) => [body.id, footprintOf(body, floor)]));
   const settle = (body: Body, cell: Cell) => {
     occupancy.take(cell, feet.get(body.id)!);
     layout.set(body.id, cell);
   };
   for (const body of bodies) {
+    if (layout.has(body.id)) continue;
     if (body.cell && occupancy.isFree(body.cell, feet.get(body.id)!)) settle(body, body.cell);
   }
   // Une case refusée à une emprise le reste : les présences de même emprise partagent un seul parcours
@@ -332,7 +388,7 @@ export function layOut(bodies: readonly Body[], floor: Floor): Layout {
       const search = searches.get(key) ?? (kind === 'gate' ? gateCandidates(floor) : itemCandidates(floor));
       searches.set(key, search);
       for (let next = search.next(); !next.done; next = search.next()) {
-        if (!occupancy.isFree(next.value, foot, true)) continue;
+        if (!occupancy.isFree(next.value, foot, true) || occupancy.isHidden(next.value)) continue;
         settle(body, next.value);
         break;
       }
@@ -346,15 +402,19 @@ export function layOut(bodies: readonly Body[], floor: Floor): Layout {
  * shown les montre. Une présence sans place libre n'est pas dans le résultat.
  */
 export function placeNear(bodies: readonly Body[], floor: Floor, wanted: Layout, shown: Layout): Layout {
-  const occupancy = occupancyOf(floor);
+  const occupancy = occupancyOf(floor, bodies);
   for (const body of bodies) {
     const cell = shown.get(body.id);
-    if (cell && !wanted.has(body.id)) occupancy.take(cell, footprintOf(body, floor));
+    if (cell && !isLoose(body) && !wanted.has(body.id)) occupancy.take(cell, footprintOf(body, floor));
   }
   const placed: Layout = new Map();
   for (const body of bodies) {
     const target = wanted.get(body.id);
     if (!target) continue;
+    if (isLoose(body)) {
+      placed.set(body.id, looseCell(body, floor, target));
+      continue;
+    }
     const foot = footprintOf(body, floor);
     const cell = occupancy.nearestFree(target, foot);
     if (!cell) continue;
@@ -371,8 +431,9 @@ export function placeReturnGate(
   wanted: Cell,
   shown: Layout,
 ): Cell | null {
-  const occupancy = new Occupancy(floor);
-  for (const body of bodies) occupancy.take(shown.get(body.id)!, footprintOf(body, floor));
+  const occupancy = new Occupancy(floor, bodies);
+  for (const body of bodies)
+    if (!isLoose(body)) occupancy.take(shown.get(body.id)!, footprintOf(body, floor));
   return occupancy.nearestFree(wanted, RETURN_GATE);
 }
 
@@ -385,8 +446,10 @@ export interface Overflow {
 
 export function overflowOf(bodies: readonly Body[], floor: Floor): Overflow {
   const overflow: Overflow = { count: 0, rows: 0 };
-  for (const [, , z] of layOut(bodies, floor).values()) {
-    if (z >= floor.minZ) continue;
+  const layout = layOut(bodies, floor);
+  for (const body of bodies) {
+    const [, , z] = layout.get(body.id)!;
+    if (isLoose(body) || z >= floor.minZ) continue;
     overflow.count++;
     overflow.rows = Math.max(overflow.rows, floor.minZ - z);
   }

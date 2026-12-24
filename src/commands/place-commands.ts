@@ -37,7 +37,7 @@ export const placeCommands = {
         ...(gateSize && { size: gateSize }),
         ...(shape && { shape }),
       });
-      if (at && shown) settle(doc, parentId, new Map([[gate.id, readCell(at)]]), shown);
+      if (at && shown) settle(doc, parentId, new Map([[gate.id, { cell: readCell(at) }]]), shown);
       return { placeId: place.id, placementId: gate.id };
     },
   }),

@@ -49,7 +49,7 @@ const webAddress = (image: string | undefined) => (image && !isAssetRef(image) ?
 
 interface AppearanceProps {
   /** Où va l'image associée ; absent : pas d'image (une photo ou un écran a déjà la sienne). */
-  image?: 'volume' | 'gate' | 'card';
+  image?: 'volume' | 'gate' | 'card' | 'block';
   value: Style;
   onChange: (style: Style) => void;
 }

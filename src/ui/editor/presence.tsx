@@ -3,16 +3,16 @@
 
 import { useState } from 'react';
 import type { Call } from '../../commands/session';
-import type { Cell, Id, Item, Place, Placement } from '../../domain/document';
-import { cleanSize, NORMAL_SIZE, type FrameShape, type ItemShape } from '../../domain/geometry';
+import type { Cell, Id, Item, Place, Placement, Size } from '../../domain/document';
+import { NORMAL_SIZE, type FrameShape, type ItemShape } from '../../domain/geometry';
 import { instancesOf } from '../../domain/placements';
 import { t } from '../../messages/fr';
 import { call, contentCount, deleteEverywhere, elsewhere, removePlacement } from '../../state/actions';
 import { getDoc, useDoc } from '../../state/document';
 import type { TagRef } from '../../state/tags';
-import type { Style } from '../../state/ui';
+import type { Draft, Style } from '../../state/ui';
 import { TagField } from '../TagField';
-import { ShapeFields, type Form } from './controls';
+import { ShapeFields, type Form, type SizeScale } from './controls';
 import { usePreview } from './Shell';
 
 export type AnyShape = ItemShape | FrameShape;
@@ -27,11 +27,19 @@ export interface Subject {
   tags?: Id[];
 }
 
+export interface PresenceOptions {
+  /** Dimensions permises, si elles ne se comptent pas en tailles normales. */
+  scale?: SizeScale;
+  /** Autres réglages à montrer dans la scène avant d'enregistrer. */
+  draft?: Draft;
+}
+
 export function usePresence(
   { placement, placeId, at, tags: given }: Subject,
   object: Item | Place | undefined,
   shapes: readonly string[],
   defaultShape: string,
+  { scale, draft }: PresenceOptions = {},
 ) {
   const [location, setLocation] = useState(placeId);
   const [style, setStyle] = useState<Style>({ color: object?.color, image: object?.image });
@@ -42,7 +50,7 @@ export function usePresence(
   const [form, setForm] = useState(initial);
   const [initialTags] = useState<Id[]>(object?.tags ?? given ?? []);
   const [tags, setTags] = useState<TagRef[]>(initialTags);
-  usePreview(placement ? { ...form, style } : null);
+  usePreview(placement ? { ...form, ...draft, style } : null);
 
   return {
     location,
@@ -54,11 +62,12 @@ export function usePresence(
     initialTags,
     tags,
     tagField: <TagField value={tags} onChange={setTags} />,
-    shapeTab: <ShapeFields form={form} shapes={shapes} defaultShape={defaultShape} onChange={setForm} />,
+    size: form.size,
+    shapeTab: <ShapeFields {...{ form, shapes, defaultShape, scale }} onChange={setForm} />,
     /** Paramètres communs à la création d'un élément et d'un lieu. */
     creation: () => ({
       ...style,
-      size: cleanSize(form.size),
+      size: [...form.size] as Size, // ramenée aux bornes par la commande
       shape: form.shape === defaultShape ? undefined : (form.shape as AnyShape),
     }),
     /** Case visée, tant que l'emplacement n'a pas été changé. */

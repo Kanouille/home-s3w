@@ -3,6 +3,7 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { blocksIn, castOnBlocks, landOn, openCell, positionOf } from '../domain/blocks';
 import type { Cell, Id } from '../domain/document';
 import {
   bodiesIn,
@@ -11,9 +12,13 @@ import {
   FLOAT_HEIGHT,
   GATE_HEIGHT,
   layOut,
+  LEVEL_HEIGHT,
   placeFloor,
+  sizeOf,
+  spotOf,
   toWorld,
 } from '../domain/layout';
+import { isBlock } from '../domain/placements';
 import { t } from '../messages/fr';
 import { isSelectable, sceneCells } from '../state/actions';
 import { getView } from '../state/document';
@@ -28,6 +33,8 @@ export const cellAtPoint: { current: (x: number, y: number) => Cell | undefined 
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0);
 const hereFloor = () => placeFloor(getView(), getView().places[herePlace()]);
+const hereBlocks = () => blocksIn(getView(), herePlace(), hereFloor());
+const inCells = ({ x, y, z }: Vector3): Cell => [x / CELL, y / LEVEL_HEIGHT, z / CELL];
 
 export function PointerCells() {
   const camera = useThree((s) => s.camera);
@@ -48,9 +55,14 @@ export function PointerCells() {
         1 - ((y - view.top) / view.height) * 2,
       );
       ray.setFromCamera(point, camera);
-      return ray.ray.intersectPlane(GROUND, hit) ? cellOf(hit) : undefined;
+      const { origin, direction } = ray.ray;
+      const blocks = hereBlocks();
+      const touched = castOnBlocks(blocks, inCells(origin), inCells(direction));
+      const top = touched && landOn(blocks, touched, hereFloor(), false);
+      if (top) return top.cell;
+      return ray.ray.intersectPlane(GROUND, hit) ? openCell(blocks, hereFloor(), cellOf(hit)) : undefined;
     };
-    const aimed = () => (controls ? cellOf(controls.target) : undefined);
+    const aimed = () => (controls ? openCell(hereBlocks(), hereFloor(), cellOf(controls.target)) : undefined);
     cellAtPoint.current = cellAt;
     sceneCells.hovered = () => (mouse ? cellAt(mouse.x, mouse.y) : undefined);
     sceneCells.aimed = aimed;
@@ -134,9 +146,14 @@ export function ZoneSelection() {
       const view = canvas.getBoundingClientRect();
       const inside: Id[] = [];
       for (const [id, cell] of layOut(bodiesIn(doc, herePlace()), hereFloor())) {
-        const [x, y, z] = toWorld(cell);
-        const isGate = doc.placements[id].target.kind === 'place';
-        const point = new Vector3(x, y + (isGate ? GATE_HEIGHT / 2 : FLOAT_HEIGHT), z).project(camera);
+        const placement = doc.placements[id];
+        const [x, y, z] = toWorld(positionOf(spotOf(placement, cell)));
+        const middle = isBlock(doc, placement)
+          ? (sizeOf(doc, placement)[1] * LEVEL_HEIGHT) / 2
+          : placement.target.kind === 'place'
+            ? GATE_HEIGHT / 2
+            : FLOAT_HEIGHT;
+        const point = new Vector3(x, y + middle, z).project(camera);
         if (Math.abs(point.z) > 1) continue; // derrière la caméra, ou trop loin
         const sx = view.left + ((point.x + 1) / 2) * view.width;
         const sy = view.top + ((1 - point.y) / 2) * view.height;

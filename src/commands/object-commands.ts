@@ -2,12 +2,13 @@
 
 import type { FieldValue, Id, Item, SeuilDocument, Taggable } from '../domain/document';
 import { newId } from '../domain/document';
+import type { Spot } from '../domain/blocks';
 import { cleanImage } from '../domain/assets';
-import { cleanColor, cleanSize, FRAME_SHAPES, ITEM_SHAPES } from '../domain/geometry';
+import { cleanBlockSize, cleanColor, cleanSize, FRAME_SHAPES, ITEM_SHAPES } from '../domain/geometry';
 import { cleanFields, ITEM_TYPES, shapesOf, titleFor, typeOf } from '../domain/item-types';
-import { attach, detach, instancesOf } from '../domain/placements';
+import { attach, detach, instancesOf, isBlock } from '../domain/placements';
 import { canLink, linkBack, linkedIds, relationFields } from '../domain/relations';
-import { readCell, settle, shownLayout } from './arrange';
+import { readCellFor, settle, shownLayout } from './arrange';
 import { command, refuse } from './command';
 import { cell, getItem, getPlace, getTargets, getTerm, size, targetRefs } from './lookup';
 import { s } from './schema';
@@ -76,7 +77,8 @@ export const objectCommands = {
         applyStyle(item, source);
         doc.items[item.id] = item;
         saveLinks(doc, doc.items[item.id]);
-        const itemSize = cleanSize(source.size);
+        const isBlockType = typeOf(source.type)?.display === 'block';
+        const itemSize = (isBlockType ? cleanBlockSize : cleanSize)(source.size);
         const { shape } = source;
         if (shape && !shapesOf(typeOf(source.type)).includes(shape)) refuse('invalid-params', 'shape');
         const placement = attach(doc, placeId, {
@@ -87,8 +89,13 @@ export const objectCommands = {
         });
         return { itemId: item.id, placementId: placement.id };
       });
-      if (at && shown)
-        settle(doc, placeId, new Map(created.map((c) => [c.placementId, readCell(at)])), shown);
+      if (at && shown) {
+        const spots = created.map(({ placementId: id }): [Id, Spot] => [
+          id,
+          { cell: readCellFor(isBlock(doc, doc.placements[id]), at) },
+        ]);
+        settle(doc, placeId, new Map(spots), shown);
+      }
       return { created };
     },
   }),

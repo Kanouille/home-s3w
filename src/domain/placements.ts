@@ -15,7 +15,13 @@ import {
   type SeuilDocument,
   type TargetRef,
 } from './document';
+import { typeOf } from './item-types';
 import { forgetItems } from './relations';
+
+const GENERATED = 'tagged:';
+export const generatedId = (placeId: Id, targetId: Id): Id => `${GENERATED}${placeId}/${targetId}`;
+/** Présence déduite des tags (tag-places.ts) : elle ne se déplace pas et n'est pas enregistrée. */
+export const isGenerated = (placementId: Id) => placementId.startsWith(GENERATED);
 
 export const sameTarget = (a: TargetRef, b: TargetRef) => a.kind === b.kind && a.id === b.id;
 
@@ -29,6 +35,10 @@ export function targetName(doc: SeuilDocument, target: TargetRef): string | unde
 
 export const placementsIn = (doc: SeuilDocument, placeId: Id): Placement[] =>
   (doc.places[placeId]?.placementIds ?? []).map((id) => doc.placements[id]);
+
+/** Présence d'un cube. Dans le lieu d'un tag, un cube n'est qu'un renvoi parmi d'autres, rangé comme eux. */
+export const isBlock = (doc: SeuilDocument, { id, target }: Placement) =>
+  target.kind === 'item' && typeOf(doc.items[target.id]?.type ?? '')?.display === 'block' && !isGenerated(id);
 
 export const placementsOf = (doc: SeuilDocument, target: TargetRef): Placement[] =>
   Object.values(doc.placements).filter((placement) => sameTarget(placement.target, target));
@@ -97,7 +107,9 @@ export function moveTo(doc: SeuilDocument, placementId: Id, placeId: Id): void {
   const placement = doc.placements[placementId];
   unlist(doc, placement);
   placement.placeId = placeId;
-  delete placement.cell;
+  // Un cube n'a besoin d'aucune place libre : un décor envoyé ailleurs garde sa disposition.
+  if (!isBlock(doc, placement)) delete placement.cell;
+  delete placement.mount;
   doc.places[placeId].placementIds.push(placementId);
 }
 

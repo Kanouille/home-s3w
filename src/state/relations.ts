@@ -17,7 +17,9 @@ export const relationName = (items: SeuilDocument['items'], ref: RelationRef): s
   isNewRelation(ref) ? ref.slice(NEW.length) : items[ref]?.title;
 
 export const linkable = (items: SeuilDocument['items'], field: FieldDefinition, selfId?: Id) =>
-  Object.values(items).filter(({ id }) => canLink(items, selfId, field, id));
+  Object.values(items).filter(
+    ({ id, type, title }) => (type !== 'block' || title) && canLink(items, selfId, field, id),
+  );
 
 /** L'élément de ce nom, sinon une fiche à créer quand le type attendu est connu. */
 export function relationFor(

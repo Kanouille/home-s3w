@@ -27,6 +27,8 @@ Un mot par notion, le même dans le code et dans les échanges.
 | Objet | `Taggable` | Élément ou lieu : ce qui porte couleur, image et tags |
 | Présence | `Placement` | Un objet posé dans un lieu : case, taille, forme, orientation |
 | Porte | `gate` | La présence d'un lieu dans un autre |
+| Cube | `block` | Élément de décor, placé au quart de case, qui peut porter des objets |
+| Appui | `mount` | Écart entre une présence et sa case, sur un cube ou contre un de ses côtés |
 | Alias | `instance` | Présence supplémentaire d'un même objet ; toutes se valent |
 | Raccourci | `shortcut` | Renvoi vers un objet, qui ne le garde pas en vie |
 | Terme | `Term` | Entrée du thésaurus, utilisée comme tag |
@@ -42,6 +44,7 @@ Un mot par notion, le même dans le code et dans les échanges.
 - **Les instances de lieux ne bouclent jamais.** Les raccourcis le peuvent.
 - `findProblems` (`domain/integrity.ts`) énonce ces invariants ; les tests l'appliquent après chaque commande.
 - **Le document, ou la vue.** `useDoc` donne ce qui est enregistré ; `useView` y ajoute les lieux de tags. Un identifiant venu de l'écran (chemin, survol, sélection) se lit dans la vue ; `storedPlacement` rend la présence enregistrée correspondante.
+- **Un cube ne sait pas ce qu'il porte.** Rien n'est enregistré entre eux : le déplacer ou le supprimer laisse les objets où ils sont (`domain/blocks.ts`).
 - **L'interface ne modifie jamais le document** : elle passe par `state/actions.ts`. Plusieurs commandes liées passent par `transact` et ne font qu'un pas d'annulation.
 - **Le markdown est enregistré tel quel.** Un seul analyseur (Lezer) sert à l'éditeur, aux titres et aux écrans 3D ; l'éditeur ne se charge qu'à l'ouverture d'une fiche.
 - **Rien n'est perdu en silence à l'import** : une information sans champ rejoint les notes de la fiche (`exchange/card.ts`).

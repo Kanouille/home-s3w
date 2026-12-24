@@ -1,6 +1,14 @@
 // Valeurs géométriques du document : bornes, crans et formes permises.
 
-import type { Cell, Grid, Look, Size } from './document';
+import type { Cell, Grid, Look, Mount, Size } from './document';
+
+/** Côté d'une case et hauteur d'un niveau, en unités de la scène. */
+export const CELL = 1.6;
+export const LEVEL_HEIGHT = 1.1;
+/** Hauteur du centre d'un élément au-dessus de son niveau. */
+export const FLOAT_HEIGHT = 1;
+/** La même, en niveaux. */
+export const CENTER_LEVEL = FLOAT_HEIGHT / LEVEL_HEIGHT;
 
 export const ITEM_SHAPES = [
   'sphere',
@@ -30,6 +38,10 @@ export function knownShape<T extends string>(
 export const SIZE_LIMITS = { min: 0.25, max: 4, step: 0.25 } as const;
 export const NORMAL_SIZE: Size = [1, 1, 1];
 export const GRID_LIMITS = { width: [5, 41], depth: [5, 60], levels: [1, 12] } as const;
+/** Dimensions d'un cube : d'une plaque à tout le plus grand des lieux. */
+export const BLOCK_LIMITS = { min: 0.05, width: 41, levels: 12, depth: 60, step: 0.05 } as const;
+/** Plus petit écart enregistré : la moitié du pas des dimensions, pour qu'un cube posé contre un autre le touche. */
+export const BLOCK_GRAIN = 0.025;
 export const NO_DECOR = 'none';
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
@@ -39,6 +51,32 @@ export function cleanCell(value: unknown): Cell | undefined {
   if (!Array.isArray(value) || value.length !== 3) return undefined;
   if (!value.every((n) => Number.isInteger(n) && Math.abs(n) < 100)) return undefined;
   return [value[0], value[1], value[2]];
+}
+
+const toGrain = (n: number, grain: number) => Number((Math.round(n / grain) * grain).toFixed(3)) + 0;
+
+/** Position d'un cube : au grain près, et non à la case. */
+export function cleanBlockCell(value: unknown): Cell | undefined {
+  if (!Array.isArray(value) || value.length !== 3) return undefined;
+  if (!value.every((n) => isNumber(n) && Math.abs(n) < 100)) return undefined;
+  return value.map((n) => toGrain(n, BLOCK_GRAIN)) as Cell;
+}
+
+export function cleanBlockSize(value: unknown): Size | undefined {
+  if (!Array.isArray(value) || value.length !== 3 || !value.every(isNumber)) return undefined;
+  const { min, width, levels, depth, step } = BLOCK_LIMITS;
+  const size = value.map((n, i) => clamp(toGrain(n, step), min, [width, levels, depth][i])) as Size;
+  return size.every((n) => n === 1) ? undefined : size;
+}
+
+export function cleanMount(value: unknown): Mount | undefined {
+  const { offset, facing } = (value ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(offset) || offset.length !== 3) return undefined;
+  if (!offset.every((n) => isNumber(n) && Math.abs(n) <= 2)) return undefined;
+  const mount: Mount = { offset: offset.map((n) => Number(n.toFixed(4)) + 0) as Cell };
+  const side = cleanAngle(facing);
+  if (side !== undefined) mount.facing = side;
+  return mount;
 }
 
 /** Taille ramenée aux crans permis ; undefined si elle est invalide ou normale. */

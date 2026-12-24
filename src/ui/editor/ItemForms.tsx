@@ -21,7 +21,7 @@ import { Icon } from '../Icon';
 import { RelationField } from '../RelationField';
 import { Appearance } from './Appearance';
 import { LocationSelect } from './controls';
-import { removalOf, SharedNotice, usePresence, type Subject } from './presence';
+import { removalOf, SharedNotice, usePresence, type PresenceOptions, type Subject } from './presence';
 import { Shell, showTab, useDirty } from './Shell';
 
 /** Types dont le titre est un nom, demandé en premier. */
@@ -37,13 +37,15 @@ export type Fields = Record<string, FieldValue | null>;
 const withoutNull = (fields: Fields) =>
   Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== null));
 
-export function useItemForm(type: string, subject: Subject) {
+export function useItemForm(type: string, subject: Subject, options?: PresenceOptions) {
   const { placement } = subject;
   const doc = useDoc();
   const item: Item | undefined = placement && doc.items[placement.target.id];
   const definition = typeOf(type);
   const isVolume = definition?.display === 'volume';
-  const presence = usePresence(subject, item, shapesOf(definition), isVolume ? 'sphere' : 'rectangle');
+  const isBlock = definition?.display === 'block';
+  const defaultShape = isVolume ? 'sphere' : isBlock ? 'cube' : 'rectangle';
+  const presence = usePresence(subject, item, shapesOf(definition), defaultShape, options);
   const [title, setTitle] = useState(item?.title ?? '');
   const [invalid, setInvalid] = useState(false);
   const linkFields = relationFields(type);
@@ -153,7 +155,7 @@ export function useItemForm(type: string, subject: Subject) {
     ),
     lookTab: (
       <Appearance
-        image={isVolume ? 'volume' : definition?.portrait ? 'card' : undefined}
+        image={isVolume ? 'volume' : isBlock ? 'block' : definition?.portrait ? 'card' : undefined}
         value={presence.style}
         onChange={presence.setStyle}
       />

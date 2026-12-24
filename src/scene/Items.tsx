@@ -1,22 +1,30 @@
 // Éléments posés dans un lieu : un volume (lien), une image (photo) ou un écran (note, flux, intégration).
 
 import { Billboard } from '@react-three/drei';
-import type { ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useReducer, useState } from 'react';
-import { CircleGeometry } from 'three';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { CircleGeometry, Quaternion, type Group } from 'three';
 import { embedSource, youtubeId } from '../browser/embeds';
 import { feedOf, onFeedChange, refreshFeed } from '../browser/feeds';
-import type { Cell, Item } from '../domain/document';
+import { groundUnder, positionOf, type Spot } from '../domain/blocks';
+import type { Item } from '../domain/document';
 import { typeOf } from '../domain/item-types';
 import { toBlocks } from '../domain/markdown';
-import { FLOAT_HEIGHT, PICTURE_WIDTH, SCREEN_WIDTH, toWorld, VOLUME_DIAMETER } from '../domain/layout';
+import {
+  FLOAT_HEIGHT,
+  LEVEL_HEIGHT,
+  PICTURE_WIDTH,
+  SCREEN_WIDTH,
+  toWorld,
+  VOLUME_DIAMETER,
+} from '../domain/layout';
 import { isGenerated } from '../domain/tag-places';
 import { hostOf } from '../domain/urls';
 import { relationLabels, t } from '../messages/fr';
 import { useDoc } from '../state/document';
 import { factsOf, relationGroups } from '../state/facts';
 import { DANGER, HELD, SELECTED, type ItemEntry } from './entry';
-import { hoverHandlers, useDrag, useGlide, withButtons } from './gestures';
+import { BlocksContext, hoverHandlers, useDrag, useGlide, withButtons } from './gestures';
 import { useDark } from './Setting';
 import { isFaceted, pictureGeometries, pictureShape, volumeGeometry } from './shapes';
 import {
@@ -42,13 +50,13 @@ const SHADOW = new CircleGeometry(0.42, 32).rotateX(-Math.PI / 2);
 export interface ItemProps {
   entry: ItemEntry;
   colors: Palette;
-  onDrop: (cell: Cell) => void;
+  onDrop: (spot: Spot) => void;
   onTap: (e: ThreeEvent<PointerEvent>) => void;
   /** Clic du milieu. */
   onMiddle: () => void;
 }
 
-/** Trait vertical et ombre au sol : repèrent la case et le niveau de ce qui est en hauteur. */
+/** Trait vertical et ombre sous l'objet : repèrent la case et le niveau de ce qui est en hauteur. */
 export function Anchor({ height, color, active }: { height: number; color: string; active: boolean }) {
   return (
     <>
@@ -87,7 +95,7 @@ export function ShortcutBadge({
   );
 }
 
-function Label({
+export function Label({
   text,
   armed,
   y,
@@ -116,18 +124,48 @@ function Label({
   );
 }
 
-/** Ce que tous les éléments ont en commun : place, glisser, survol, menu, transparence. */
-function useItem({ entry, onDrop, onTap, onMiddle }: ItemProps) {
+const turned = new Quaternion();
+
+/**
+ * Tourné vers la caméra, sans se pencher s'il est upright ; accroché à un cube, du même côté que lui.
+ * Un seul groupe dans les deux cas : en changer pendant un glisser ferait lâcher la souris.
+ */
+function Facing({ side, upright, children }: { side?: number; upright?: boolean; children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(({ camera }) => {
+    const group = ref.current;
+    if (!group) return;
+    if (side !== undefined) return void group.rotation.set(0, (side * Math.PI) / 180, 0);
+    group.parent!.getWorldQuaternion(turned).invert();
+    camera.getWorldQuaternion(group.quaternion).premultiply(turned);
+    if (upright) group.rotation.set(0, group.rotation.y, 0);
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+/**
+ * Ce que tous les éléments ont en commun : place, glisser, survol, menu, transparence. reach : ce qui
+ * dépasse derrière son centre, pour ne pas entrer dans le cube où il est accroché.
+ */
+function useItem({ entry, onDrop, onTap, onMiddle }: ItemProps, reach: number) {
   const [hovered, setHovered] = useState(false);
-  const { live, handlers } = useDrag(entry.cell, FLOAT_HEIGHT, onDrop, onTap);
-  const [x, y, z] = toWorld(live ?? entry.cell);
-  const ref = useGlide([x, y + FLOAT_HEIGHT, z], !!live);
+  const { spot } = entry;
+  const { live, handlers } = useDrag({ spot, grabY: FLOAT_HEIGHT, lands: 'anywhere', onDrop, onTap });
+  const blocks = useContext(BlocksContext);
+  const position = positionOf(live ?? spot);
+  const side = (live ?? spot).mount?.facing;
+  const [x, y, z] = toWorld(position);
+  const angle = ((side ?? 0) * Math.PI) / 180;
+  const out = side === undefined ? 0 : reach + 0.01;
+  const ref = useGlide([x + Math.sin(angle) * out, y + FLOAT_HEIGHT, z + Math.cos(angle) * out], !!live);
   const target = { kind: 'placement', id: entry.placement.id } as const;
   return {
     ref,
     hovered,
     dragging: !!live,
-    height: y + FLOAT_HEIGHT,
+    side,
+    /** Hauteur du centre au-dessus de ce qui est dessous : le sol, ou un cube. */
+    height: y + FLOAT_HEIGHT - groundUnder(blocks, position) * LEVEL_HEIGHT,
     opacity: entry.dim ? 0.15 : entry.held ? 0.3 : entry.broken ? 0.5 : 1,
     handlers: {
       ...withButtons(handlers, target, onMiddle),
@@ -144,8 +182,11 @@ const useTextureUpdates = () => {
 function VolumeItem(props: ItemProps) {
   const { entry, colors } = props;
   const { armed, picked, selected, held, broken, color, item, scale } = entry;
-  const { ref, hovered, dragging, height, opacity, handlers } = useItem(props);
   const [sx, sy, sz] = entry.size;
+  const { ref, hovered, dragging, side, height, opacity, handlers } = useItem(
+    props,
+    (VOLUME_DIAMETER / 2) * sz * scale,
+  );
   const grow = hovered || dragging ? 1.14 : 1;
   // L'icône ne se déforme pas : elle suit le plus petit côté du volume.
   const iconScale = Math.min(sx, sy, sz);
@@ -180,7 +221,7 @@ function VolumeItem(props: ItemProps) {
             depthWrite={false}
           />
         </mesh>
-        <Billboard>
+        <Facing side={side}>
           <mesh geometry={ICON} scale={iconScale * grow} raycast={() => null}>
             <meshBasicMaterial map={icon} transparent opacity={opacity} toneMapped={false} />
           </mesh>
@@ -192,12 +233,12 @@ function VolumeItem(props: ItemProps) {
             />
           )}
           <Label text={entry.name} armed={armed} y={labelY} height={0.34} opacity={opacity} />
-        </Billboard>
+        </Facing>
       </group>
       {hovered && !dragging && preview && (
         <PreviewCard image={preview} y={(sy * VOLUME_DIAMETER * scale) / 2 + 0.22} />
       )}
-      <Anchor height={height} color={colors.accent} active={dragging} />
+      {side === undefined && <Anchor height={height} color={colors.accent} active={dragging} />}
     </group>
   );
 }
@@ -227,12 +268,12 @@ function PreviewCard({ image, y }: { image: string; y: number }) {
 function FramedItem({ picture, maxSide, ...props }: ItemProps & { picture: Photo; maxSide: number }) {
   const { entry, colors } = props;
   const { armed, picked, selected, held } = entry;
-  const { ref, hovered, dragging, height, opacity, handlers } = useItem(props);
   const { aspect } = picture;
   const [sx, sy, sz] = entry.size;
   const width = (aspect >= 1 ? maxSide : maxSide * aspect) * sx;
   const tall = (aspect >= 1 ? maxSide / aspect : maxSide) * sy;
   const thickness = 0.04 * sz;
+  const { ref, hovered, dragging, side, height, opacity, handlers } = useItem(props, thickness);
   const shape = pictureShape(entry.shape);
   const geometry = useMemo(
     () => pictureGeometries(shape, width, tall, thickness),
@@ -256,7 +297,7 @@ function FramedItem({ picture, maxSide, ...props }: ItemProps & { picture: Photo
           : (entry.color ?? colors.frame);
   return (
     <group ref={ref}>
-      <Billboard lockX lockZ>
+      <Facing side={side} upright>
         <group scale={hovered || dragging ? 1.08 : 1}>
           {/* Le cadre, un peu plus grand que l'image et juste derrière, reçoit seul la souris. */}
           <mesh geometry={geometry.frame} {...handlers}>
@@ -289,8 +330,8 @@ function FramedItem({ picture, maxSide, ...props }: ItemProps & { picture: Photo
           height={0.3}
           opacity={opacity}
         />
-      </Billboard>
-      <Anchor height={height} color={colors.accent} active={dragging} />
+      </Facing>
+      {side === undefined && <Anchor height={height} color={colors.accent} active={dragging} />}
     </group>
   );
 }

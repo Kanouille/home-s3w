@@ -89,7 +89,9 @@ function contentEntries(doc: SeuilDocument): Entry[] {
     const where = paths.get(placeId)?.join(' › ') || homeName;
     homes.set(target.id, [...(homes.get(target.id) ?? []), where]);
   }
-  const items = Object.values(doc.items).map((item): Entry => {
+  // Un cube sans nom n'est qu'un décor : il n'y a rien à chercher.
+  const findable = Object.values(doc.items).filter(({ type, title }) => type !== 'block' || title);
+  const items = findable.map((item): Entry => {
     const searchable = (typeOf(item.type)?.fields ?? []).filter((field) => field.searchable);
     const where = homes.get(item.id) ?? [];
     const what = item.type === 'link' ? hostOf(String(item.fields.url)) : actions.typeName(item.type);
@@ -102,7 +104,7 @@ function contentEntries(doc: SeuilDocument): Entry[] {
       text: fold([item.title, ...searchable.map(({ key }) => item.fields[key] ?? ''), ...where].join(' ')),
       run({ newTab, reveal }) {
         const [first] = instancesOf(doc, { kind: 'item', id: item.id });
-        if (reveal && first) actions.reveal(first);
+        if ((reveal || item.type === 'block') && first) actions.reveal(first);
         else actions.openItem(item, newTab);
       },
     };

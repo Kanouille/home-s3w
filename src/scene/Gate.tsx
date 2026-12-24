@@ -4,12 +4,13 @@ import { Billboard, MeshPortalMaterial } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CanvasTexture, CircleGeometry, Color, type Mesh, type Object3D } from 'three';
-import type { Cell, Id, Size } from '../domain/document';
-import { CELL, GATE_HEIGHT, GATE_WIDTH, gateDepth, toWorld } from '../domain/layout';
+import { groundUnder, positionOf, type Spot } from '../domain/blocks';
+import type { Id, Size } from '../domain/document';
+import { CELL, GATE_HEIGHT, GATE_WIDTH, gateDepth, LEVEL_HEIGHT, toWorld } from '../domain/layout';
 import { t } from '../messages/fr';
 import type { Target } from '../state/ui';
 import { DANGER, HELD, SELECTED, type Entry } from './entry';
-import { grabbed, hoverHandlers, useDrag, useGlide, useRotate, withButtons } from './gestures';
+import { BlocksContext, grabbed, hoverHandlers, useDrag, useGlide, useRotate, withButtons } from './gestures';
 import { Anchor, ShortcutBadge } from './Items';
 import { DestinationSetting, useDark, usePlaceLook } from './Setting';
 import { gateGeometries, gateShape } from './shapes';
@@ -86,7 +87,7 @@ interface GateProps {
   angle: number;
   /** Allumée : elle mène à un résultat de la recherche. */
   hot?: boolean;
-  onDrop?: (cell: Cell) => void;
+  onDrop?: (spot: Spot) => void;
   onTurn?: (degrees: number) => void;
   onTap: (e: ThreeEvent<PointerEvent>, enter: () => void) => void;
 }
@@ -137,14 +138,20 @@ function GateBody({
   const height = GATE_HEIGHT * size[1];
   const width = GATE_WIDTH * size[0];
   const geometry = useGateGeometry(size, entry.shape);
-  const drag = useDrag(
-    entry.cell,
-    height / 2,
-    (cell) => onDrop?.(cell),
-    (e) => onTap(e, enter),
-  );
+  const drag = useDrag({
+    spot: entry.spot,
+    grabY: height / 2,
+    // La porte de retour ne retient qu'une case : elle reste au sol.
+    lands: target.kind === 'return' ? 'on-floor' : 'on-top',
+    onDrop: (spot) => onDrop?.(spot),
+    onTap: (e) => onTap(e, enter),
+  });
+  const blocks = useContext(BlocksContext);
   const turn = useRotate(angle, onTurn);
-  const [x, y, z] = toWorld(drag.live ?? entry.cell);
+  const position = positionOf(drag.live ?? entry.spot);
+  const [x, y, z] = toWorld(position);
+  /** Hauteur au-dessus de ce qui est dessous : le sol, ou un cube. */
+  const lift = y - groundUnder(blocks, position) * LEVEL_HEIGHT;
   const ref = useGlide([x, y, z], !!drag.live);
   const cover = useCover(entry.image, width, height);
   const label = labelTexture(entry.name, armed ? t.done.armedLabel : subtitle, dark);
@@ -244,7 +251,7 @@ function GateBody({
           />
         </mesh>
       </Billboard>
-      {y > 0 && (
+      {lift > 0.01 && (
         <>
           {/* En hauteur : une plateforme la porte. */}
           <mesh position={[0, -0.045, -depth / 2]} raycast={() => null}>
@@ -257,7 +264,7 @@ function GateBody({
               depthWrite={false}
             />
           </mesh>
-          <Anchor height={y} color={color} active={!!drag.live} />
+          <Anchor height={lift} color={color} active={!!drag.live} />
         </>
       )}
     </group>

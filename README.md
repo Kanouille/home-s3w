@@ -2,8 +2,8 @@
 
 Page d'accueil de navigateur en 3D : des éléments rangés dans des lieux, reliés par des portes.
 
-> **Version d'essai (1.0.0-beta.1).**
-> La version de tous les jours reste `../Seuil/` (0.29).
+> **Version d'essai (1.0.0-beta.2).**
+> La version de tous les jours reste la 0.29.
 
 ## Développer
 
@@ -35,4 +35,4 @@ Par où commencer : [ARCHITECTURE.md](ARCHITECTURE.md), puis `src/domain/documen
 | – | Cubes de décor, navigation à pied ([005](discussion/005-cubes-de-structure.md), [008](discussion/008-navigation-a-pied.md)) | à l'essai |
 | 11 | Essai en parallèle de la 0.29, puis version 1.0.0 | en cours |
 
-Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Licence : [MIT](LICENSE).
+Évolutions : [RELEASE.md](RELEASE.md). Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Licence : [MIT](LICENSE).

@@ -4,7 +4,7 @@
 - **Créé :** 2026-10-16
 - **Vue concernée :** espace
 - **Écho :** proche de `Pacline/Alpha/interactive.html` (éditeur de voxels three.js : cubes posés sur la grille ou sur la face d'un autre cube). Peut servir de base de départ.
-- **Lié à :** [003](003-glisser-sur-les-portes.md) (réorganisation de l'espace par glisser-déposer)
+- **Lié à :** ticket 003 de la 0.x (réorganisation de l'espace par glisser-déposer)
 
 ## Idée (formulation d'Harmonichts)
 
@@ -29,7 +29,7 @@
 - **Apparence :** couleur au choix, teinte du lieu, matière (verre, pierre…), étiquette ? **oui sur le modèle des autres éléments. De plus, cet element dispose d'un nom optionnel.** 
 - **Déplacer un cube** déplace-t-il ce qui est posé dessus ? => **non**
 - Supprimer un cube : que deviennent les objets posés dessus (ils tombent au sol, ou suppression refusée) ? => **non**
-- **Création :** depuis le mode Modifier uniquement, ou à la volée (voir [001](001-ajout-a-la-volee.md)) ? => **c'est une nouvelle option d'ajout**
+- **Création :** depuis le mode Modifier uniquement, ou à la volée (voir le ticket 001 de la 0.x) ? => **c'est une nouvelle option d'ajout**
 
 ## Points techniques connus
 

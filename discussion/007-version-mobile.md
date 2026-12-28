@@ -3,7 +3,7 @@
 - **Statut :** idée
 - **Créé :** 2026-10-16
 - **Vue concernée :** les deux
-- **Lié à :** [009](009-synchronisation-cloud.md) (retrouver son espace sur toute interface) — une version mobile n'a d'intérêt qu'avec des données partagées avec le poste
+- **Lié à :** [006](006-synchronisation-cloud.md) (retrouver son espace sur toute interface) — une version mobile n'a d'intérêt qu'avec des données partagées avec le poste
 
 ## Idée (formulation d'Harmonichts)
 
@@ -26,7 +26,7 @@
 - **Firefox Android** accepte des extensions, mais ne permet pas de remplacer la page « Nouvel onglet » à ma connaissance.
 - **Edge Android** a ouvert une liste restreinte d'extensions ; le chargement d'une extension personnelle y est à vérifier.
 - **Safari (iPhone)** accepte des extensions web, mais seulement empaquetées dans une application (Xcode, compte développeur Apple).
-- **Base réutilisable :** l'interface React et la scène Three.js tournent dans un navigateur mobile ; le stockage (`chrome.storage`), les favicons et l'accès aux favoris sont propres à l'extension et devront être remplacés (`localStorage`, synchronisation du ticket 009, favicons récupérées autrement).
+- **Base réutilisable :** l'interface React et la scène Three.js tournent dans un navigateur mobile ; le stockage (`chrome.storage`), les favicons et l'accès aux favoris sont propres à l'extension et devront être remplacés (`localStorage`, synchronisation du ticket 006, favicons récupérées autrement).
 -  la vue Espace masque déjà son aide sur petit écran.
 
 ## Décisions

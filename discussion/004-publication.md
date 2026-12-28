@@ -18,7 +18,7 @@
 - Un participant n'est relié que s'il a déjà une fiche (même courriel). Sinon son nom va dans les notes : un agenda professionnel créerait sinon des centaines de contacts.
 - Une photo donnée par une adresse web n'est pas reprise : elle serait appelée à chaque affichage.
 - À l'export, les participants sont cités dans le texte et non comme invités, pour qu'aucun agenda ne leur écrive.
-- Pendant l'essai : nom « Seuil 1.0 (essai) », numéro 0.99.1, et sous Firefox un identifiant à part, pour ne pas remplacer la 0.29.
+- Pendant l'essai : nom « Seuil 1.0 (essai) », numéro 0.99.x (0.99.2 pour la beta.2), et sous Firefox un identifiant à part, pour ne pas remplacer la 0.29.
 - La licence est au nom de « Harmonichts ».
 
 ## Pour passer à 1.0.0

@@ -1,6 +1,6 @@
 # 001 — Choix de départ de la v1
 
-23/12/2026. Source : `.claude/draft/structure.md` (revue Écho × Nuance et recherche préparatoire).
+23/12/2026. Source : une revue du code de la 0.29 et une recherche préparatoire, restées dans le dépôt d'origine.
 
 ## Choisi par Harmonichts
 

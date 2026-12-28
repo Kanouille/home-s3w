@@ -3,3 +3,5 @@ dist/
 dist-firefox/
 tests/data/
 releases/
+.idea/
+.claude/settings.local.json

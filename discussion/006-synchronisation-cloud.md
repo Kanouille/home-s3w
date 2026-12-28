@@ -3,7 +3,7 @@
 - **Statut :** idée
 - **Créé :** 2026-10-16
 - **Vue concernée :** extension et données (les deux vues)
-- **Lié à :** [008](008-connexion-api-externes.md) (connexion à Google Drive, qui pourrait aussi servir de stockage)
+- **Lié à :** ticket 008 de la 0.x (connexion à Google Drive, qui pourrait aussi servir de stockage)
 
 ## Idée (formulation d'Harmonichts)
 
@@ -32,6 +32,7 @@
 - La page d'accueil sait déjà se mettre à jour quand les données changent (synchronisation entre onglets via `chrome.storage`) : une synchronisation distante pourrait s'y brancher.
 - Une version « page web » sans extension n'aurait ni favicons ni accès aux favoris ; le reste du code (React / Three.js) est réutilisable tel quel.
 - **Secrets :** identifiants de service et jetons jamais dans le dépôt ni dans une conversation (fichier local couvert par le `.gitignore`, le moment venu).
+- **Poste professionnel :** si l'espace contient des liens de travail, le choix d'un hébergeur externe est à faire valider par l'IT.
 
 ## Décisions
 

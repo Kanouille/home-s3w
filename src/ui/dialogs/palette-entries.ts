@@ -1,7 +1,7 @@
 import type { SeuilDocument } from '../../domain/document';
 import { ITEM_TYPES, typeOf } from '../../domain/item-types';
 import { instancesOf } from '../../domain/placements';
-import { countTagged, TAGS_ID } from '../../domain/tag-places';
+import { countTagged, isTagPlace, TAGS_ID } from '../../domain/tag-places';
 import { fold } from '../../domain/text';
 import { placePaths } from '../../domain/trail';
 import { hostOf } from '../../domain/urls';
@@ -9,6 +9,7 @@ import { itemTypes, t } from '../../messages/fr';
 import * as actions from '../../state/actions';
 import { getView } from '../../state/document';
 import { askCards, exportContacts, exportEvents } from '../../state/exchange';
+import { navigationOf } from '../../state/navigation';
 import { herePlace, openDialog, setMode, useUi } from '../../state/ui';
 import type { IconName } from '../Icon';
 import type { Entry } from './filter-entries';
@@ -30,6 +31,16 @@ function actionEntries(doc: SeuilDocument): Entry[] {
       itemTypes[id]?.hint,
     ]),
     [t.actions.placeSettings, 'settings', actions.editHere, t.actions.placeSettingsHint],
+    navigationOf(hereId) === 'walk'
+      ? [t.dial.overview, 'overview', () => actions.setNavigation('overview'), here, 'V']
+      : [t.dial.walk, 'walk', () => actions.setNavigation('walk'), here, 'V'],
+    [t.dial.reset, 'recenter', actions.resetPosition, t.dial.resetHint],
+    ...(isTagPlace(hereId)
+      ? []
+      : ([[t.dial.setStart, 'pin', actions.setStartHere, t.dial.setStartHint]] as typeof list)),
+    ...(actions.hasOwnStart()
+      ? ([[t.dial.clearStart, 'recenter', actions.clearStart, t.dial.clearStartHint]] as typeof list)
+      : []),
     [t.tags.organize, 'tag', () => actions.showThesaurus(), t.tags.organizeHint],
     [t.tags.openAll, 'door', () => actions.goTo(TAGS_ID)],
     [t.palette.tools, 'pencil', () => setMode('edit'), t.palette.toolsHint],

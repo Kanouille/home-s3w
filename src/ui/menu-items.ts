@@ -411,6 +411,16 @@ function floorItems(at: Cell): MenuItem[] {
       hint: t.actions.placeSettingsHint,
       onSelect: actions.editHere,
     },
+    ...(actions.hasOwnStart()
+      ? [
+          {
+            label: t.dial.clearStart,
+            icon: 'recenter',
+            hint: t.dial.clearStartHint,
+            onSelect: actions.clearStart,
+          } satisfies MenuItem,
+        ]
+      : []),
     ...backItem(),
   ];
 }

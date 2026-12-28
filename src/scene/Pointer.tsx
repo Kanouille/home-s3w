@@ -3,7 +3,7 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
-import { blocksIn, castOnBlocks, landOn, openCell, positionOf } from '../domain/blocks';
+import { castOnBlocks, landOn, openCell, positionOf } from '../domain/blocks';
 import type { Cell, Id } from '../domain/document';
 import {
   bodiesIn,
@@ -13,7 +13,6 @@ import {
   GATE_HEIGHT,
   layOut,
   LEVEL_HEIGHT,
-  placeFloor,
   sizeOf,
   spotOf,
   toWorld,
@@ -25,6 +24,7 @@ import { getView } from '../state/document';
 import { flash, herePlace, isZoneActive, setSelection, useUi } from '../state/ui';
 import { useControls } from './Camera';
 import { grabbed, movedSince, rightClick } from './gestures';
+import { hereGround } from './ground';
 
 /** Case du sol sous un point de l'écran ; fournie par la scène, pour le glisser depuis le panier. */
 export const cellAtPoint: { current: (x: number, y: number) => Cell | undefined } = {
@@ -32,8 +32,8 @@ export const cellAtPoint: { current: (x: number, y: number) => Cell | undefined 
 };
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0);
-const hereFloor = () => placeFloor(getView(), getView().places[herePlace()]);
-const hereBlocks = () => blocksIn(getView(), herePlace(), hereFloor());
+const hereFloor = () => hereGround().floor;
+const hereBlocks = () => hereGround().blocks;
 const inCells = ({ x, y, z }: Vector3): Cell => [x / CELL, y / LEVEL_HEIGHT, z / CELL];
 
 export function PointerCells() {

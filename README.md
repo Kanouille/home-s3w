@@ -32,6 +32,7 @@ Par où commencer : [ARCHITECTURE.md](ARCHITECTURE.md), puis `src/domain/documen
 | 8 | Fiches typées et relations | fait |
 | 9 | Contacts et agendas : import et export vCard et iCalendar | fait |
 | 10 | Publication open source : licence, contribution, paquets | prête, dépôt public à ouvrir |
+| – | Cubes de décor, navigation à pied ([005](discussion/005-cubes-de-structure.md), [008](discussion/008-navigation-a-pied.md)) | à l'essai |
 | 11 | Essai en parallèle de la 0.29, puis version 1.0.0 | en cours |
 
 Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Licence : [MIT](LICENSE).

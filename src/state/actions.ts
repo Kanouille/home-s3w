@@ -13,6 +13,7 @@ import {
   type Cell,
   type Id,
   type Item,
+  type Navigation,
   type Placement,
   type TargetRef,
 } from '../domain/document';
@@ -36,6 +37,7 @@ import { itemTypes, refusals, t } from '../messages/fr';
 import { putAssets } from '../storage/asset-storage';
 import { createBackup, readBackup, type Backup } from '../storage/backup';
 import { getDoc, getView, session } from './document';
+import { navigationOf, rememberNavigation, sceneCamera } from './navigation';
 import { createTags, saveTags, type Execute, type TagRef } from './tags';
 import {
   addToBasket,
@@ -160,6 +162,35 @@ export const sceneCells: { aimed: () => Cell | undefined; hovered: () => Cell | 
   aimed: () => undefined,
   hovered: () => undefined,
 };
+
+/** Vue d'ensemble, ou à pied. Un lieu de tag n'est pas dans le document : la page s'en souvient. */
+export function setNavigation(navigation: Navigation) {
+  const id = herePlace();
+  if (navigation === navigationOf(id)) return;
+  // À l'ouverture, la recherche a le focus : les lettres qui font marcher y seraient écrites.
+  if (navigation === 'walk' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  if (isTagPlace(id)) rememberNavigation(id, navigation);
+  else run('place.setNavigation', { id, navigation });
+}
+export const toggleNavigation = () =>
+  setNavigation(navigationOf(herePlace()) === 'walk' ? 'overview' : 'walk');
+
+export const resetPosition = () => sceneCamera.reset();
+/** La position actuelle devient celle de départ, pour la navigation en cours. */
+export function setStartHere() {
+  const id = herePlace();
+  const pose = sceneCamera.pose();
+  if (!pose || isTagPlace(id)) return;
+  if (runAll([call('place.setStart', { id, navigation: navigationOf(id), pose })]))
+    flash(t.done.startSet + t.common.undoHint);
+}
+/** Le lieu a-t-il une position de départ choisie, pour la navigation en cours ? */
+export const hasOwnStart = () => !!getView().places[herePlace()].starts?.[navigationOf(herePlace())];
+export function clearStart() {
+  const id = herePlace();
+  run('place.setStart', { id, navigation: navigationOf(id), pose: null });
+  resetPosition();
+}
 
 // ---------- Ouvrir ----------
 

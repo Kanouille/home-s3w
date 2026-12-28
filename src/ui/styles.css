@@ -1274,7 +1274,9 @@ menu {
   gap: 2px;
 }
 .fab-row button {
+  gap: 6px;
   padding: 7px 8px;
+  white-space: nowrap;
 }
 .tool-row {
   width: 178px;

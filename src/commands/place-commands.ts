@@ -1,5 +1,14 @@
 import { newPlace } from '../domain/document';
-import { cleanAngle, cleanGrid, cleanLook, cleanShape, cleanSize, FRAME_SHAPES } from '../domain/geometry';
+import {
+  cleanAngle,
+  cleanGrid,
+  cleanLook,
+  cleanPose,
+  cleanShape,
+  cleanSize,
+  FRAME_SHAPES,
+  NAVIGATIONS,
+} from '../domain/geometry';
 import { MAX_TITLE } from '../domain/item-types';
 import { bodiesIn, placeFloor, placeReturnGate } from '../domain/layout';
 import { attach } from '../domain/placements';
@@ -109,6 +118,39 @@ export const placeCommands = {
       } else if (at === null) delete place.returnCell;
       if (typeof angle === 'number') place.returnAngle = cleanAngle(angle);
       else if (angle === null) delete place.returnAngle;
+    },
+  }),
+
+  'place.setNavigation': command({
+    summary: 'Choisit comment on se déplace dans un lieu : vue d’ensemble (overview) ou à pied (walk).',
+    params: s.object({ id: s.id(), navigation: s.oneOf(...NAVIGATIONS) }),
+    run(doc, { id, navigation }) {
+      const place = getPlace(doc, id);
+      if (navigation === 'walk') place.navigation = navigation;
+      else delete place.navigation;
+    },
+  }),
+
+  'place.setStart': command({
+    summary:
+      'Choisit la position de départ d’un lieu pour une façon de s’y déplacer. null : position d’origine.',
+    params: s.object({
+      id: s.id(),
+      navigation: s.oneOf(...NAVIGATIONS),
+      pose: s.nullable(
+        s.object({
+          eye: s.triple('position de l’œil, en unités de la scène'),
+          look: s.triple('point regardé'),
+        }),
+      ),
+    }),
+    run(doc, { id, navigation, pose }) {
+      const place = getPlace(doc, id);
+      const starts = { ...place.starts };
+      if (pose) starts[navigation] = cleanPose(pose) ?? refuse('invalid-params', 'pose');
+      else delete starts[navigation];
+      if (Object.keys(starts).length) place.starts = starts;
+      else delete place.starts;
     },
   }),
 };

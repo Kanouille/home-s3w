@@ -3,15 +3,19 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef } from 'react';
 import type { Object3D } from 'three';
 import type { Id } from '../domain/document';
-import { useUi } from '../state/ui';
-import { CameraRig, Keyboard, SPAWN, type Travel } from './Camera';
+import { OVERVIEW_START } from '../domain/navigation';
+import { useNavigation } from '../state/navigation';
+import { placeOf, useUi } from '../state/ui';
+import { CameraRig, Keyboard, type Travel } from './Camera';
 import { TravelContext } from './Gate';
 import { PlaceScene } from './PlaceScene';
 import { PointerCells, ZoneSelection } from './Pointer';
 import { onTextureChange } from './textures';
+import { Walk } from './Walk';
 
 function World() {
   const trail = useUi((s) => s.trail);
+  const navigation = useNavigation(placeOf(trail));
   const invalidate = useThree((s) => s.invalidate);
   const travel = useRef<Travel | null>(null);
   const startTravel = useCallback(
@@ -25,14 +29,18 @@ function World() {
   useEffect(() => onTextureChange(() => invalidate()), [invalidate]);
   return (
     <TravelContext.Provider value={startTravel}>
-      <OrbitControls
-        makeDefault
-        enableDamping
-        dampingFactor={0.12}
-        maxPolarAngle={Math.PI * 0.48}
-        minDistance={1.5}
-        maxDistance={45}
-      />
+      {navigation === 'walk' ? (
+        <Walk />
+      ) : (
+        <OrbitControls
+          makeDefault
+          enableDamping
+          dampingFactor={0.12}
+          maxPolarAngle={Math.PI * 0.48}
+          minDistance={1.5}
+          maxDistance={45}
+        />
+      )}
       <CameraRig travel={travel} />
       <Keyboard />
       <PointerCells />
@@ -50,7 +58,7 @@ export function Scene() {
       frameloop="demand"
       dpr={[1, 2]}
       gl={{ antialias: true }}
-      camera={{ fov: 55, near: 0.05, far: 600, position: SPAWN.toArray() }}
+      camera={{ fov: 55, near: 0.05, far: 600, position: OVERVIEW_START.eye }}
     >
       <World />
     </Canvas>

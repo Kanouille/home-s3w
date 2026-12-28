@@ -26,6 +26,7 @@ import {
   cleanMount,
   cleanShape,
   cleanSize,
+  cleanStarts,
 } from './geometry';
 import { cleanFields, MAX_TITLE, titleFor, typeOf } from './item-types';
 import { attach, loopingInstances, placesWithin } from './placements';
@@ -98,6 +99,8 @@ const readPlace = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Place =>
     look: cleanLook(raw.look),
     returnCell: cleanCell(raw.returnCell),
     returnAngle: cleanAngle(raw.returnAngle),
+    navigation: raw.navigation === 'walk' ? 'walk' : undefined,
+    starts: cleanStarts(raw.starts),
   });
 
 function readPlacement(id: Id, raw: Raw, items: SeuilDocument['items']): Placement | null {

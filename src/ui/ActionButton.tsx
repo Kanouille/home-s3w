@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { t } from '../messages/fr';
-import { editHere, redo, undo } from '../state/actions';
+import { isTagPlace } from '../domain/tag-places';
+import { editHere, redo, resetPosition, setNavigation, setStartHere, undo } from '../state/actions';
 import { session, useDoc } from '../state/document';
-import { setMode, setTool, useUi, type Tool } from '../state/ui';
+import { useNavigation } from '../state/navigation';
+import { placeOf, setMode, setTool, useUi, type Tool } from '../state/ui';
 import { Icon, type IconName } from './Icon';
 import { MenuList, useClickAway } from './Menu';
 import { addItems } from './menu-items';
@@ -35,6 +37,51 @@ function ToolRow() {
           <span>{t.tools[id].label}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+const NAVIGATIONS = [
+  { id: 'overview', label: t.dial.overview, hint: t.dial.overviewHint },
+  { id: 'walk', label: t.dial.walk, hint: t.dial.walkHint },
+] as const;
+
+/** Vue d'ensemble ou à pied, et position de départ du lieu. */
+function NavigationRows({ pick }: { pick: (action: () => void) => () => void }) {
+  const placeId = useUi((s) => placeOf(s.trail));
+  const navigation = useNavigation(placeId);
+  return (
+    <div role="group" aria-label={t.dial.navigation}>
+      {NAVIGATIONS.map(({ id, label, hint }) => (
+        <button
+          key={id}
+          type="button"
+          role="menuitemradio"
+          aria-checked={navigation === id}
+          className={navigation === id ? 'current' : undefined}
+          title={hint}
+          onClick={pick(() => setNavigation(id))}
+        >
+          <Icon name={id} />
+          <span>{label}</span>
+        </button>
+      ))}
+      <div className="fab-row">
+        <button type="button" role="menuitem" title={t.dial.resetHint} onClick={pick(resetPosition)}>
+          <Icon name="recenter" />
+          <span>{t.dial.reset}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          title={t.dial.setStartHint}
+          disabled={isTagPlace(placeId)}
+          onClick={pick(setStartHere)}
+        >
+          <Icon name="pin" />
+          <span>{t.dial.setStart}</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -76,6 +123,9 @@ function Dial({ editing, onClose }: { editing: boolean; onClose: () => void }) {
           <span>{label}</span>
         </button>
       ))}
+      <div className="menu-sep" role="separator" />
+      <NavigationRows pick={pick} />
+      <div className="menu-sep" role="separator" />
       <button type="button" role="menuitem" title={t.dial.placeHint} onClick={pick(editHere)}>
         <Icon name="place" />
         <span>{t.dial.place}</span>
@@ -107,7 +157,7 @@ function Dial({ editing, onClose }: { editing: boolean; onClose: () => void }) {
   );
 }
 
-/** Bouton rond en bas à droite : modes, lieu, ajout, annulation. Les outils du mode Modifier sont contre lui. */
+/** Bouton rond en bas à droite : modes, navigation, lieu, ajout, annulation. Les outils du mode Modifier sont contre lui. */
 export function ActionButton() {
   const editing = useUi((s) => s.mode === 'edit');
   const [open, setOpen] = useState(false);

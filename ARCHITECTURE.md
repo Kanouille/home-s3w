@@ -35,6 +35,8 @@ Un mot par notion, le même dans le code et dans les échanges.
 | Lieu de tag | `tag-places.ts` | Lieu déduit d'un terme, jamais enregistré |
 | Relation | `relation` (genre de champ) | Lien d'un élément vers d'autres, lisible des deux côtés |
 | Fiche | `CardDialog` | Fenêtre d'un élément : informations, relations, notes |
+| Navigation | `navigation` | Vue d'ensemble (`overview`) ou à pied (`walk`), propre à chaque lieu |
+| Position | `Pose` | Où est l'œil, et le point qu'il regarde |
 | Accueil | `home` | Lieu de départ |
 
 ## Règles à connaître
@@ -45,6 +47,7 @@ Un mot par notion, le même dans le code et dans les échanges.
 - `findProblems` (`domain/integrity.ts`) énonce ces invariants ; les tests l'appliquent après chaque commande.
 - **Le document, ou la vue.** `useDoc` donne ce qui est enregistré ; `useView` y ajoute les lieux de tags. Un identifiant venu de l'écran (chemin, survol, sélection) se lit dans la vue ; `storedPlacement` rend la présence enregistrée correspondante.
 - **Un cube ne sait pas ce qu'il porte.** Rien n'est enregistré entre eux : le déplacer ou le supprimer laisse les objets où ils sont (`domain/blocks.ts`).
+- **La position de départ est dans le document, la dernière position non** : elle reste dans le navigateur (`storage/position-storage.ts`).
 - **L'interface ne modifie jamais le document** : elle passe par `state/actions.ts`. Plusieurs commandes liées passent par `transact` et ne font qu'un pas d'annulation.
 - **Le markdown est enregistré tel quel.** Un seul analyseur (Lezer) sert à l'éditeur, aux titres et aux écrans 3D ; l'éditeur ne se charge qu'à l'ouverture d'une fiche.
 - **Rien n'est perdu en silence à l'import** : une information sans champ rejoint les notes de la fiche (`exchange/card.ts`).

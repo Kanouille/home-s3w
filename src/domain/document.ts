@@ -22,6 +22,16 @@ export interface Grid {
   shape?: string;
 }
 
+/** Point de la scène, en unités de la scène. */
+export type Point = [number, number, number];
+/** Façon de se déplacer dans un lieu : autour de lui, ou dedans, à pied. */
+export type Navigation = 'overview' | 'walk';
+/** Position de la vue : où est l'œil, et le point qu'il regarde. */
+export interface Pose {
+  eye: Point;
+  look: Point;
+}
+
 export type Mode = 'light' | 'dark';
 /** Apparence d'un lieu. Un champ absent est hérité du lieu parent. */
 export interface Look {
@@ -62,6 +72,10 @@ export interface Place extends Taggable {
   /** Porte de retour (à l'Accueil, porte « Tags ») : case et orientation choisies. */
   returnCell?: Cell;
   returnAngle?: number;
+  /** Absente : vue d'ensemble. */
+  navigation?: Navigation;
+  /** Positions de départ choisies. Absente : celle d'origine (voir navigation.ts). */
+  starts?: Partial<Record<Navigation, Pose>>;
 }
 
 /** Écart d'un objet à sa case, quand il est posé sur un cube ou accroché à l'un de ses côtés. */

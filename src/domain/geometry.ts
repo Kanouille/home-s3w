@@ -1,6 +1,6 @@
 // Valeurs géométriques du document : bornes, crans et formes permises.
 
-import type { Cell, Grid, Look, Mount, Size } from './document';
+import type { Cell, Grid, Look, Mount, Navigation, Point, Pose, Size } from './document';
 
 /** Côté d'une case et hauteur d'un niveau, en unités de la scène. */
 export const CELL = 1.6;
@@ -43,6 +43,7 @@ export const BLOCK_LIMITS = { min: 0.05, width: 41, levels: 12, depth: 60, step:
 /** Plus petit écart enregistré : la moitié du pas des dimensions, pour qu'un cube posé contre un autre le touche. */
 export const BLOCK_GRAIN = 0.025;
 export const NO_DECOR = 'none';
+export const NAVIGATIONS = ['overview', 'walk'] as const satisfies readonly Navigation[];
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -77,6 +78,29 @@ export function cleanMount(value: unknown): Mount | undefined {
   const side = cleanAngle(facing);
   if (side !== undefined) mount.facing = side;
   return mount;
+}
+
+function cleanPoint(value: unknown): Point | undefined {
+  if (!Array.isArray(value) || value.length !== 3) return undefined;
+  if (!value.every((n) => isNumber(n) && Math.abs(n) < 500)) return undefined;
+  return value.map((n) => Number(n.toFixed(3)) + 0) as Point;
+}
+
+export function cleanPose(value: unknown): Pose | undefined {
+  const source = (value ?? {}) as Record<string, unknown>;
+  const eye = cleanPoint(source.eye);
+  const look = cleanPoint(source.look);
+  // Un œil qui se regarde lui-même n'a pas de direction.
+  return eye && look && Math.hypot(...eye.map((n, i) => n - look[i])) > 0.01 ? { eye, look } : undefined;
+}
+
+export function cleanStarts(value: unknown): Partial<Record<Navigation, Pose>> | undefined {
+  const starts: Partial<Record<Navigation, Pose>> = {};
+  for (const navigation of NAVIGATIONS) {
+    const pose = cleanPose((value as Record<string, unknown> | null | undefined)?.[navigation]);
+    if (pose) starts[navigation] = pose;
+  }
+  return Object.keys(starts).length ? starts : undefined;
 }
 
 /** Taille ramenée aux crans permis ; undefined si elle est invalide ou normale. */

@@ -18,9 +18,9 @@ const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium
 if (!chrome) throw new Error('Chrome introuvable : indiquer son chemin dans la variable CHROME.');
 
 const scenario = await import(pathToFileURL(resolve(scenarioPath)));
-const shots = resolve(shotsPath ?? mkdtempSync(join(tmpdir(), 'seuil-captures-')));
+const shots = resolve(shotsPath ?? mkdtempSync(join(tmpdir(), 'home-s3w-captures-')));
 mkdirSync(shots, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), 'seuil-profil-'));
+const profile = mkdtempSync(join(tmpdir(), 'home-s3w-profil-'));
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const freePort = () =>

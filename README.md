@@ -1,4 +1,4 @@
-# Seuil v1
+# Home S3W v1
 
 Page d'accueil de navigateur en 3D : des éléments rangés dans des lieux, reliés par des portes.
 

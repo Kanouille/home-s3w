@@ -185,7 +185,7 @@ describe('import des fiches', () => {
     expect(session.document).toEqual(before);
   });
 
-  it('reconnaît une fiche exportée par Seuil', () => {
+  it('reconnaît une fiche exportée par Home S3W', () => {
     const session = newSession();
     const placeId = session.document.homeId;
     value(

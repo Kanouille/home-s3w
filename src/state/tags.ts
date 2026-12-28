@@ -2,7 +2,7 @@
 // terme qu'à l'enregistrement.
 
 import type { CommandName, ParamsOf, ValueOf } from '../commands';
-import type { Id, SeuilDocument, TargetRef } from '../domain/document';
+import type { Id, HomeDocument, TargetRef } from '../domain/document';
 import { findTerm } from '../domain/thesaurus';
 import { getDoc } from './document';
 
@@ -12,10 +12,10 @@ export type Execute = <N extends CommandName>(name: N, params: ParamsOf<N>) => V
 
 const NEW = 'new:';
 export const isNewTag = (ref: TagRef) => ref.startsWith(NEW);
-export const tagLabel = (terms: SeuilDocument['terms'], ref: TagRef): string =>
+export const tagLabel = (terms: HomeDocument['terms'], ref: TagRef): string =>
   isNewTag(ref) ? ref.slice(NEW.length) : (terms[ref]?.label ?? '');
 /** Le terme que désigne un mot, synonymes compris, sinon un mot nouveau. */
-export const tagFor = (terms: SeuilDocument['terms'], word: string): TagRef =>
+export const tagFor = (terms: HomeDocument['terms'], word: string): TagRef =>
   findTerm(terms, word)?.id ?? NEW + word.trim();
 
 /** Crée les termes des mots nouveaux. À appeler dans une transaction. */

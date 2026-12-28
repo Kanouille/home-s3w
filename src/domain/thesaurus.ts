@@ -1,10 +1,10 @@
 // Thésaurus : le vocabulaire des tags. Hiérarchie à plusieurs parents, synonymes, termes associés.
 // Un terme plus précis est aussi un cas de ses termes plus larges : chercher « musique » trouve « jazz ».
 
-import type { Id, SeuilDocument, TargetRef, Term } from './document';
+import type { Id, HomeDocument, TargetRef, Term } from './document';
 import { fold } from './text';
 
-type Terms = SeuilDocument['terms'];
+type Terms = HomeDocument['terms'];
 
 export const narrowerOf = (terms: Terms, id: Id): Term[] =>
   Object.values(terms).filter((term) => term.broader.includes(id));
@@ -43,7 +43,7 @@ export function findTerm(terms: Terms, word: string): Term | undefined {
 }
 
 /** Éléments et lieux portant le terme, ou un terme plus précis. */
-export function taggedWith(doc: SeuilDocument, termId: Id): TargetRef[] {
+export function taggedWith(doc: HomeDocument, termId: Id): TargetRef[] {
   const ids = withNarrower(doc.terms, termId);
   const carries = (object: { tags: Id[] }) => object.tags.some((tag) => ids.has(tag));
   return [

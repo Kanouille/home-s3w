@@ -1,10 +1,10 @@
-import type { Id, SeuilDocument } from './document';
+import type { Id, HomeDocument } from './document';
 import { loopingInstances, placesWithin } from './placements';
 import { canLink, linkedIds, relationFields } from './relations';
 import { ancestorsOf } from './thesaurus';
 
 /** Invariants rompus du document, en clair ; vide si tout va bien. Sert aux tests et au diagnostic. */
-export function findProblems(doc: SeuilDocument): string[] {
+export function findProblems(doc: HomeDocument): string[] {
   const problems: string[] = [];
   const listed = new Map<Id, Id>();
   for (const place of Object.values(doc.places)) {

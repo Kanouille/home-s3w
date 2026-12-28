@@ -1,6 +1,6 @@
 // Apparence affichée d'un lieu : ses propres réglages, sinon ceux du chemin parcouru pour y venir.
 
-import type { Id, Look, Mode, SeuilDocument } from './document';
+import type { Id, Look, Mode, HomeDocument } from './document';
 import { NO_DECOR } from './geometry';
 
 export interface ResolvedLook {
@@ -34,7 +34,7 @@ export function defaultHue(placeId: Id): number {
 
 /** trail : lieux traversés, de l'Accueil au lieu affiché. override : apparence en cours de réglage. */
 export function resolveLook(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   trail: readonly Id[],
   override?: { placeId: Id; look: Look },
 ): ResolvedLook {

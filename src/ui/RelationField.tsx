@@ -1,4 +1,4 @@
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import type { FieldDefinition } from '../domain/item-types';
 import { fold } from '../domain/text';
 import { relationLabels, t } from '../messages/fr';
@@ -11,7 +11,7 @@ import { Icon } from './Icon';
 const MAX_OPTIONS = 6;
 
 function optionsFor(
-  items: SeuilDocument['items'],
+  items: HomeDocument['items'],
   field: FieldDefinition,
   text: string,
   chosen: readonly RelationRef[],

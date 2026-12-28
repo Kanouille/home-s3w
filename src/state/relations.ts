@@ -1,7 +1,7 @@
 // Relations telles que les saisit une fiche : un élément existant, ou un nom nouveau, dont la fiche
 // n'est créée qu'à l'enregistrement.
 
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import type { FieldDefinition } from '../domain/item-types';
 import { canLink } from '../domain/relations';
 import { fold } from '../domain/text';
@@ -13,17 +13,17 @@ export type RelationRef = string;
 
 const NEW = 'new:';
 export const isNewRelation = (ref: RelationRef) => ref.startsWith(NEW);
-export const relationName = (items: SeuilDocument['items'], ref: RelationRef): string | undefined =>
+export const relationName = (items: HomeDocument['items'], ref: RelationRef): string | undefined =>
   isNewRelation(ref) ? ref.slice(NEW.length) : items[ref]?.title;
 
-export const linkable = (items: SeuilDocument['items'], field: FieldDefinition, selfId?: Id) =>
+export const linkable = (items: HomeDocument['items'], field: FieldDefinition, selfId?: Id) =>
   Object.values(items).filter(
     ({ id, type, title }) => (type !== 'block' || title) && canLink(items, selfId, field, id),
   );
 
 /** L'élément de ce nom, sinon une fiche à créer quand le type attendu est connu. */
 export function relationFor(
-  items: SeuilDocument['items'],
+  items: HomeDocument['items'],
   field: FieldDefinition,
   name: string,
   selfId?: Id,

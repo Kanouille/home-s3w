@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Session } from '../commands/session';
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import { MAX_TITLE } from '../domain/item-types';
 import { fold } from '../domain/text';
 import { placePaths } from '../domain/trail';
@@ -35,7 +35,7 @@ interface PlaceEntry {
   depth: number;
 }
 
-function listPlaces(doc: SeuilDocument): PlaceEntry[] {
+function listPlaces(doc: HomeDocument): PlaceEntry[] {
   return placePaths(doc).map(({ id, names }) => ({
     id,
     name: doc.places[id].name,
@@ -46,7 +46,7 @@ function listPlaces(doc: SeuilDocument): PlaceEntry[] {
 }
 
 /** Lieux qui contiennent déjà cette adresse. */
-function placesWith(doc: SeuilDocument, url: string): string[] {
+function placesWith(doc: HomeDocument, url: string): string[] {
   const items = new Set(
     Object.values(doc.items).flatMap((item) => (item.fields.url === url ? [item.id] : [])),
   );
@@ -55,7 +55,7 @@ function placesWith(doc: SeuilDocument, url: string): string[] {
 }
 
 export function Popup() {
-  const [loaded, setLoaded] = useState<{ doc: SeuilDocument; page: CurrentPage | null } | null>(null);
+  const [loaded, setLoaded] = useState<{ doc: HomeDocument; page: CurrentPage | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     Promise.all([loadDocument(), currentPage()]).then(
@@ -73,7 +73,7 @@ export function Popup() {
   );
 }
 
-function AddPage({ doc, page }: { doc: SeuilDocument; page: CurrentPage }) {
+function AddPage({ doc, page }: { doc: HomeDocument; page: CurrentPage }) {
   const [preferences] = useState(readPreferences);
   const places = useMemo(() => listPlaces(doc), [doc]);
   const already = useMemo(() => placesWith(doc, page.url), [doc, page]);
@@ -121,7 +121,7 @@ function AddPage({ doc, page }: { doc: SeuilDocument; page: CurrentPage }) {
       setDone(session.document.places[result.value].name);
       setTimeout(() => window.close(), CLOSE_DELAY);
     } catch (reason) {
-      console.error('[Seuil] ajout de la page', reason);
+      console.error('[Home S3W] ajout de la page', reason);
       setError(t.popup.failed);
       setBusy(false);
     }

@@ -41,7 +41,7 @@ export interface FieldDefinition {
   relatesTo?: string;
   /** Relation enregistrée aux deux bouts. */
   symmetric?: boolean;
-  /** Rempli par Seuil, pas par l'utilisateur : absent des formulaires. */
+  /** Rempli par Home S3W, pas par l'utilisateur : absent des formulaires. */
   internal?: boolean;
   /** Fouillé par la recherche. */
   searchable?: boolean;

@@ -10,7 +10,7 @@ for (const [folder, suffix] of [
   ['dist', ''],
   ['dist-firefox', '.firefox'],
 ]) {
-  const file = resolve('releases', `Seuil.${version}${suffix}.zip`);
+  const file = resolve('releases', `HomeS3W.${version}${suffix}.zip`);
   rmSync(file, { force: true });
   execFileSync('zip', ['-qr', file, '.'], { cwd: folder });
   console.log(file);

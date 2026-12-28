@@ -6,7 +6,7 @@
   window.addEventListener('message', function (e) {
     if (done || e.source !== window.parent) return;
     var d = e.data;
-    if (!d || d.type !== 'seuil-embed' || typeof d.code !== 'string') return;
+    if (!d || d.type !== 'home-s3w-embed' || typeof d.code !== 'string') return;
     done = true;
     var box = document.getElementById('box');
     box.innerHTML = d.code;
@@ -26,5 +26,5 @@
       if (!wait) next(i + 1);
     })(0);
   });
-  window.parent.postMessage({ type: 'seuil-embed-ready' }, '*');
+  window.parent.postMessage({ type: 'home-s3w-embed-ready' }, '*');
 })();

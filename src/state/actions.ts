@@ -512,12 +512,12 @@ export const slug = (text: string) =>
     .slice(0, 40);
 
 export async function exportAll() {
-  downloadJson(await createBackup(getDoc()), 'seuil');
+  downloadJson(await createBackup(getDoc()), 'home-s3w');
 }
 export async function exportPlace(placeId: Id) {
   if (isTagPlace(placeId)) return flash(t.tags.notExportable, 4000);
   const { name } = getDoc().places[placeId];
-  downloadJson(await createBackup(getDoc(), placeId), `seuil-${slug(name) || 'lieu'}`);
+  downloadJson(await createBackup(getDoc(), placeId), `home-s3w-${slug(name) || 'lieu'}`);
   flash(t.done.exported(name));
 }
 
@@ -529,7 +529,7 @@ async function pickBackup(): Promise<{ backup: Backup; file: File } | null> {
     await putAssets(backup.assets);
     return { backup, file };
   } catch (error) {
-    console.error('[Seuil] sauvegarde', error);
+    console.error('[Home S3W] sauvegarde', error);
     flash(t.done.invalidFile, 4000);
     return null;
   }

@@ -1,6 +1,6 @@
 // Extraire un lieu avec tout son contenu, et greffer un document dans un autre.
 
-import { newId, type Id, type SeuilDocument, type Term } from './document';
+import { newId, type Id, type HomeDocument, type Term } from './document';
 import { attach, placementsIn, placesWithin } from './placements';
 import { repairRelations } from './relations';
 import { ancestorsOf, findTerm, wouldLoopTerm } from './thesaurus';
@@ -9,9 +9,9 @@ import { ancestorsOf, findTerm, wouldLoopTerm } from './thesaurus';
  * Document autonome dont placeId est l'Accueil. Les raccourcis qui en sortent sont laissés de côté,
  * comme les relations vers ce qui reste dehors ; et seuls les termes utilisés (avec leurs termes plus larges) suivent.
  */
-export function extractPlace(doc: SeuilDocument, placeId: Id): SeuilDocument {
+export function extractPlace(doc: HomeDocument, placeId: Id): HomeDocument {
   const placeIds = placesWithin(doc, placeId);
-  const out: SeuilDocument = {
+  const out: HomeDocument = {
     format: 'seuil',
     version: 1,
     homeId: placeId,
@@ -51,7 +51,7 @@ export function extractPlace(doc: SeuilDocument, placeId: Id): SeuilDocument {
  * de source devient un lieu ordinaire, encore sans porte. Un terme de même nom est réutilisé.
  * Renvoie l'identifiant de ce lieu.
  */
-export function graft(doc: SeuilDocument, source: SeuilDocument): Id {
+export function graft(doc: HomeDocument, source: HomeDocument): Id {
   const copy = structuredClone(source);
   const renamed = new Map<Id, Id>();
   const rename = (id: Id) => {
@@ -86,7 +86,7 @@ export function graft(doc: SeuilDocument, source: SeuilDocument): Id {
   return rename(source.homeId);
 }
 
-function graftTerms(doc: SeuilDocument, terms: Term[], renamed: Map<Id, Id>) {
+function graftTerms(doc: HomeDocument, terms: Term[], renamed: Map<Id, Id>) {
   const created: Term[] = [];
   for (const term of terms) {
     const known = findTerm(doc.terms, term.label);

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { assetRef, usedAssets } from '../src/domain/assets';
-import { emptyDocument, type SeuilDocument } from '../src/domain/document';
+import { emptyDocument, type HomeDocument } from '../src/domain/document';
 import { findProblems } from '../src/domain/integrity';
 import { convertLegacy } from '../src/domain/legacy';
 import { sanitize } from '../src/domain/sanitize';
@@ -97,7 +97,7 @@ describe('relecture', () => {
     const session = newSession();
     const a = addPlace(session, 'A').placeId;
     const { itemId } = addNote(session, a, 'x');
-    const doc = structuredClone(session.document) as SeuilDocument;
+    const doc = structuredClone(session.document) as HomeDocument;
     doc.items[itemId] = { ...doc.items[itemId], type: 'recipe', fields: { servings: 4 } };
     expect(sanitize(doc).items[itemId]).toMatchObject({ type: 'recipe', fields: { servings: 4 } });
   });
@@ -134,7 +134,7 @@ describe('relecture', () => {
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
     const pick = () => `n${random(6)}`;
     for (let round = 0; round < 300; round++) {
-      const doc = emptyDocument() as SeuilDocument;
+      const doc = emptyDocument() as HomeDocument;
       const home = doc.homeId;
       for (let i = 0; i < 6; i++) {
         doc.places[`n${i}`] = {

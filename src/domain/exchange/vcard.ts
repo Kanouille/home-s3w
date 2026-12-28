@@ -117,7 +117,7 @@ export function writeContacts(contacts: readonly ContactToWrite[]): string {
     .map(({ item, tags, photo }) => {
       const { fields } = item;
       const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${escapeText(item.title)}`];
-      // Seuil ne sépare pas nom et prénom : deviner donnerait des noms faux.
+      // Home S3W ne sépare pas nom et prénom : deviner donnerait des noms faux.
       lines.push(`N:;${escapeText(item.title)};;;`, `UID:${escapeText(uidOf(item))}`);
       const add = (name: string, value: unknown) =>
         value && lines.push(`${name}:${escapeText(String(value))}`);

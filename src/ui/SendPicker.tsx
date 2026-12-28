@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import { placesWithin } from '../domain/placements';
 import { fold } from '../domain/text';
 import { placePaths } from '../domain/trail';
@@ -10,7 +10,7 @@ import { Icon } from './Icon';
 import { useClickAway } from './Menu';
 
 /** Lieux où envoyer ces présences : ni celui où l'on est, ni un lieu qu'on y envoie, ni celui où elles sont déjà toutes. */
-function destinations(doc: SeuilDocument, ids: Id[]) {
+function destinations(doc: HomeDocument, ids: Id[]) {
   const placements = ids.map((id) => doc.placements[id]);
   const excluded = new Set([herePlace()]);
   for (const { target, kind } of placements) {

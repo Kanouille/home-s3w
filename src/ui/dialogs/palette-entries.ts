@@ -1,4 +1,4 @@
-import type { SeuilDocument } from '../../domain/document';
+import type { HomeDocument } from '../../domain/document';
 import { ITEM_TYPES, typeOf } from '../../domain/item-types';
 import { instancesOf } from '../../domain/placements';
 import { countTagged, isTagPlace, TAGS_ID } from '../../domain/tag-places';
@@ -15,7 +15,7 @@ import type { IconName } from '../Icon';
 import type { Entry } from './filter-entries';
 import { showHelp, typeIcon } from '../menu-items';
 
-function actionEntries(doc: SeuilDocument): Entry[] {
+function actionEntries(doc: HomeDocument): Entry[] {
   const { trail } = useUi.getState();
   const hereId = herePlace();
   const { places } = getView(); // on peut être dans le lieu d'un tag
@@ -79,7 +79,7 @@ function actionEntries(doc: SeuilDocument): Entry[] {
 }
 
 /** Tous les lieux et tous les éléments. Un élément présent à plusieurs endroits n'y est qu'une fois. */
-function contentEntries(doc: SeuilDocument): Entry[] {
+function contentEntries(doc: HomeDocument): Entry[] {
   const homeName = doc.places[doc.homeId].name;
   const paths = new Map(placePaths(doc).map(({ id, names }) => [id, names]));
   const places = [...paths].map(([id, names]): Entry => {
@@ -124,7 +124,7 @@ function contentEntries(doc: SeuilDocument): Entry[] {
 }
 
 /** Chaque terme ouvre son lieu. Ses synonymes et ses termes plus larges le trouvent aussi. */
-function tagEntries(doc: SeuilDocument): Entry[] {
+function tagEntries(doc: HomeDocument): Entry[] {
   const view = getView();
   return Object.values(doc.terms)
     .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
@@ -143,7 +143,7 @@ function tagEntries(doc: SeuilDocument): Entry[] {
     });
 }
 
-export const allEntries = (doc: SeuilDocument): Entry[] => [
+export const allEntries = (doc: HomeDocument): Entry[] => [
   ...actionEntries(doc),
   ...contentEntries(doc),
   ...tagEntries(doc),

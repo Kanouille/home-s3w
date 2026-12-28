@@ -1,6 +1,6 @@
 ---
 name: developper-ticket
-description: Mène une évolution de Seuil de bout en bout — options, choix, code, tests, essai, documentation. À utiliser quand Harmonichts demande de réaliser un ticket ou une évolution (« on attaque le ticket 6 », « propose des options et on développe »).
+description: Mène une évolution de Home S3W de bout en bout — options, choix, code, tests, essai, documentation. À utiliser quand Harmonichts demande de réaliser un ticket ou une évolution (« on attaque le ticket 6 », « propose des options et on développe »).
 ---
 
 # Développer un ticket

@@ -2,7 +2,7 @@
 // Repris de la v0.29 (lib/space.ts). Aucune dépendance à three.js ni au navigateur.
 
 import { boxOf, fitBlock, isBuried, isHollow, opacityOf, sameCell, type Block, type Spot } from './blocks';
-import type { Cell, Grid, Id, Place, Placement, SeuilDocument, Size } from './document';
+import type { Cell, Grid, Id, Place, Placement, HomeDocument, Size } from './document';
 import {
   CELL,
   cleanSize,
@@ -70,7 +70,7 @@ function floorOf(grid: Grid): Floor {
   };
 }
 
-export function placeFloor(doc: SeuilDocument, place: Place, grid = place.grid): Floor {
+export function placeFloor(doc: HomeDocument, place: Place, grid = place.grid): Floor {
   const floor = floorOf(grid);
   const isHome = place.id === doc.homeId;
   if (!isHome) floor.gateRow = Math.max(-6, floor.minZ + 2);
@@ -81,7 +81,7 @@ export function placeFloor(doc: SeuilDocument, place: Place, grid = place.grid):
 }
 
 /** Colonnes et rangées déjà choisies à l'Accueil : la porte « Tags », venue après, n'en déloge personne. */
-const cornerTaken = (doc: SeuilDocument, place: Place) =>
+const cornerTaken = (doc: HomeDocument, place: Place) =>
   placementsIn(doc, place.id).flatMap(({ cell }) => (cell ? [cell] : []));
 
 function backLeftCell(floor: Floor, taken: readonly Cell[]): Cell {
@@ -173,7 +173,7 @@ interface Footprint {
 
 const WIDTHS = { volume: VOLUME_DIAMETER, picture: PICTURE_WIDTH, screen: SCREEN_WIDTH } as const;
 
-export function bodiesIn(doc: SeuilDocument, placeId: Id): Body[] {
+export function bodiesIn(doc: HomeDocument, placeId: Id): Body[] {
   return placementsIn(doc, placeId).map((placement) => {
     const { id, target, angle = 0 } = placement;
     const item = target.kind === 'item' ? doc.items[target.id] : undefined;
@@ -202,7 +202,7 @@ export function bodiesIn(doc: SeuilDocument, placeId: Id): Body[] {
 }
 
 /** Taille montrée. Un raccourci rompu peut garder les dimensions d'un cube disparu : on les borne. */
-export const sizeOf = (doc: SeuilDocument, { target, size }: Placement): Size =>
+export const sizeOf = (doc: HomeDocument, { target, size }: Placement): Size =>
   (target.kind === 'item' && !doc.items[target.id] ? cleanSize(size) : size) ?? NORMAL_SIZE;
 
 /** Où une présence est montrée, d'après la case que lui donne la disposition. */

@@ -1,4 +1,4 @@
-// Textes de l'interface. Traduire Seuil, c'est traduire ce fichier.
+// Textes de l'interface. Traduire Home S3W, c'est traduire ce fichier.
 
 import type { RefusalCode } from '../commands/command';
 import { hasTime, toDate } from '../domain/dates';
@@ -234,7 +234,8 @@ export const t = {
     grabDeep: 'Récupérer icônes et aperçus, lieux contenus compris',
     noLinks: 'Aucun lien web ici',
     grabLabel: (name: string, deep: boolean) => `« ${name} »${deep ? ' et tout ce qu’il contient' : ''}`,
-    sitesRefused: 'Accès aux sites refusé : Seuil ne peut pas lire les pages pour en tirer icône et aperçu',
+    sitesRefused:
+      'Accès aux sites refusé : Home S3W ne peut pas lire les pages pour en tirer icône et aperçu',
     edit: 'Modifier…',
     editItemHint: 'couleur, image',
     editGateHint: 'nom, couleur, image',
@@ -555,7 +556,7 @@ export const t = {
     embedHintFirefox:
       'Sous Firefox, seuls les cadres <iframe> du code s’affichent (pas de scripts). Une adresse YouTube devient un lecteur.',
     feedHint:
-      'Seuil te demandera d’autoriser la lecture de ce site. Les 5 derniers titres s’affichent dans l’espace, relus toutes les 30 min.',
+      'Home S3W te demandera d’autoriser la lecture de ce site. Les 5 derniers titres s’affichent dans l’espace, relus toutes les 30 min.',
     feedReading: 'Lecture du flux…',
     feedRead: (n: number) => `Flux lu : ${plural(n, 'article')}`,
     feedProblem: (why: string) =>
@@ -688,7 +689,7 @@ export const t = {
     eventsExported: (n: number, undated: number) =>
       `${plural(n, 'événement')} exporté${s(n)}` +
       (undated ? ` · ${number(undated)} sans date, non exporté${s(undated)}` : ''),
-    /** Informations d'un fichier qui n'ont pas de champ dans Seuil. */
+    /** Informations d'un fichier qui n'ont pas de champ dans Home S3W. */
     extraLabels: { role: 'Fonction', repeat: 'Se répète', zone: 'Fuseau horaire inconnu' } as Record<
       string,
       string
@@ -745,7 +746,7 @@ export const t = {
     refresh: 'Actualiser',
     openSite: 'Ouvrir le site',
     embedNothing: 'Aucun cadre à afficher dans ce code.',
-    embedScripts: 'Ce code a besoin de scripts, que Firefox n’exécute pas dans Seuil.',
+    embedScripts: 'Ce code a besoin de scripts, que Firefox n’exécute pas dans Home S3W.',
     embedBlocked: 'Rien ne s’affiche ? Le site refuse sans doute d’être intégré.',
     openHost: (host: string) => `Ouvrir ${host} dans un onglet`,
   },

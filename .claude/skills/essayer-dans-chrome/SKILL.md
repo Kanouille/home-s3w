@@ -1,6 +1,6 @@
 ---
 name: essayer-dans-chrome
-description: Lance Seuil dans un Chrome sans affichage, sur un lieu fabriqué, pour cliquer, glisser, taper, capturer l'écran et lire ce qui est enregistré. À utiliser pour vérifier un changement à l'écran ou reproduire un défaut, au-delà des tests.
+description: Lance Home S3W dans un Chrome sans affichage, sur un lieu fabriqué, pour cliquer, glisser, taper, capturer l'écran et lire ce qui est enregistré. À utiliser pour vérifier un changement à l'écran ou reproduire un défaut, au-delà des tests.
 ---
 
 # Essayer dans Chrome

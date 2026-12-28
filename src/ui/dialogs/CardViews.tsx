@@ -58,8 +58,8 @@ function IsolatedCode({ code, title }: { code: string; title: string }) {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       const page = frame.current?.contentWindow;
-      if (page && e.source === page && e.data?.type === 'seuil-embed-ready')
-        page.postMessage({ type: 'seuil-embed', code }, '*');
+      if (page && e.source === page && e.data?.type === 'home-s3w-embed-ready')
+        page.postMessage({ type: 'home-s3w-embed', code }, '*');
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

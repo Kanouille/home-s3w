@@ -27,7 +27,7 @@ async function start() {
     // Un changement venu du stockage y est déjà.
     if (origin === 'external') return;
     saveDocument(next).catch((error) => {
-      console.error('[Seuil] enregistrement', error);
+      console.error('[Home S3W] enregistrement', error);
       flash(t.start.saveFailed, 8000);
     });
   });
@@ -98,7 +98,7 @@ export function App() {
   useEffect(() => {
     started ??= start();
     started.catch((error) => {
-      console.error('[Seuil] ouverture', error);
+      console.error('[Home S3W] ouverture', error);
       setFailed(true);
     });
     window.addEventListener('keydown', onKeyDown);

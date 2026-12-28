@@ -3,7 +3,7 @@
 
 import { QuadraticBezierLine } from '@react-three/drei';
 import { useMemo } from 'react';
-import type { Cell, Id, SeuilDocument } from '../domain/document';
+import type { Cell, Id, HomeDocument } from '../domain/document';
 import { FLOAT_HEIGHT, toWorld } from '../domain/layout';
 import { placementsIn, placesWithin } from '../domain/placements';
 import { relationsOf } from '../domain/relations';
@@ -19,7 +19,7 @@ interface Thread {
   through: boolean;
 }
 
-function threadsFrom(doc: SeuilDocument, placeId: Id, itemId: Id, cells: ReadonlyMap<Id, Cell>): Thread[] {
+function threadsFrom(doc: HomeDocument, placeId: Id, itemId: Id, cells: ReadonlyMap<Id, Cell>): Thread[] {
   const linked = new Set(relationsOf(doc.items, itemId).map((relation) => relation.itemId));
   if (!linked.size) return [];
   const here = placementsIn(doc, placeId);
@@ -44,7 +44,7 @@ function threadsFrom(doc: SeuilDocument, placeId: Id, itemId: Id, cells: Readonl
 }
 
 interface RelationLinesProps {
-  doc: SeuilDocument;
+  doc: HomeDocument;
   placeId: Id;
   cells: ReadonlyMap<Id, Cell>;
   color: string;

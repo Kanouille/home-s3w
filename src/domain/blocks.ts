@@ -5,7 +5,7 @@
 //
 // Tout se mesure ici en cases, et en niveaux pour la hauteur.
 
-import type { Cell, Id, Item, Mount, SeuilDocument, Size } from './document';
+import type { Cell, Id, Item, Mount, HomeDocument, Size } from './document';
 import { BLOCK_GRAIN, CENTER_LEVEL, NORMAL_SIZE } from './geometry';
 import type { Floor } from './layout';
 import { isBlock, placementsIn } from './placements';
@@ -64,7 +64,7 @@ export function boxOf([x, y, z]: Cell, [w, h, d]: Size): { min: Cell; max: Cell 
   };
 }
 
-export function blocksIn(doc: SeuilDocument, placeId: Id, floor: Floor): Block[] {
+export function blocksIn(doc: HomeDocument, placeId: Id, floor: Floor): Block[] {
   return placementsIn(doc, placeId)
     .filter((placement) => isBlock(doc, placement))
     .map(({ id, target, cell = [0, 0, 0], size = NORMAL_SIZE, shape = 'cube' }) => ({

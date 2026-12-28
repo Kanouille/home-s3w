@@ -10,7 +10,7 @@ import {
   type Id,
   type Look,
   type Mode,
-  type SeuilDocument,
+  type HomeDocument,
   type TargetRef,
 } from './document';
 import { cleanAngle, cleanCell, cleanGrid, cleanShape, cleanSize } from './geometry';
@@ -20,7 +20,7 @@ import { compact, sanitize } from './sanitize';
 type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export interface Converted {
-  document: SeuilDocument;
+  document: HomeDocument;
   /** Images sorties du document, par référence. */
   assets: Record<string, string>;
 }
@@ -88,7 +88,7 @@ export function convertLegacy(source: unknown): Converted {
   const home = newPlace('Accueil');
   home.grid = grid(root.grid);
   home.look = look(root.look);
-  const doc: SeuilDocument = {
+  const doc: HomeDocument = {
     format: 'seuil',
     version: 1,
     homeId: home.id,

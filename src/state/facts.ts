@@ -1,6 +1,6 @@
 // Ce qu'une fiche a à dire, prêt à être montré : dans sa fenêtre, sur son écran 3D et au clic droit.
 
-import type { Item, SeuilDocument } from '../domain/document';
+import type { Item, HomeDocument } from '../domain/document';
 import { typeOf } from '../domain/item-types';
 import { relationsOf } from '../domain/relations';
 import { hostOf } from '../domain/urls';
@@ -54,7 +54,7 @@ export interface RelationGroup {
 }
 
 /** Éléments liés, dans les deux sens, regroupés par nature du lien. */
-export function relationGroups(items: SeuilDocument['items'], item: Item): RelationGroup[] {
+export function relationGroups(items: HomeDocument['items'], item: Item): RelationGroup[] {
   const groups = new Map<string, Item[]>();
   for (const { key, inverse, itemId } of relationsOf(items, item.id)) {
     const label = relationLabels[key]?.[inverse ? 1 : 0] ?? key;

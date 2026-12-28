@@ -3,7 +3,7 @@
 import type { ThreeEvent } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { blocksIn, positionOf, type Spot } from '../domain/blocks';
-import type { Id, Placement, SeuilDocument } from '../domain/document';
+import type { Id, Placement, HomeDocument } from '../domain/document';
 import { NORMAL_SIZE } from '../domain/geometry';
 import { bodiesIn, layOut, placeFloor, sizeOf, spotOf, toWorld } from '../domain/layout';
 import { isBlock, placementsIn, targetName } from '../domain/placements';
@@ -42,7 +42,7 @@ const visitScale = (visits: number, max: number) =>
   !visits || max <= 1 ? 1 : 0.7 + 0.5 * (Math.log(1 + visits) / Math.log(1 + max));
 
 /** Contenu direct d'un lieu : « 12 éléments · 3 lieux ». */
-function contentOf(doc: SeuilDocument, placeId: Id): string {
+function contentOf(doc: HomeDocument, placeId: Id): string {
   const inside = placementsIn(doc, placeId).filter((p) => !isBlock(doc, p)); // un décor n'est pas un contenu
   const terms = inside.filter((p) => termOf(p.target.id)).length;
   const places = inside.filter((p) => p.target.kind === 'place').length;
@@ -55,7 +55,7 @@ function contentOf(doc: SeuilDocument, placeId: Id): string {
 
 const MAX_NAMED = 3;
 /** « lié à Paul, Fête et 2 autres ». */
-function linksOf(doc: SeuilDocument, itemId: Id): string {
+function linksOf(doc: HomeDocument, itemId: Id): string {
   const ids = [...new Set(relationsOf(doc.items, itemId).map((relation) => relation.itemId))];
   if (!ids.length) return '';
   const names = ids.slice(0, MAX_NAMED).map((id) => doc.items[id].title || t.common.untitled);
@@ -63,7 +63,7 @@ function linksOf(doc: SeuilDocument, itemId: Id): string {
 }
 
 /** Nombre d'instances de chaque objet. */
-function countInstances(doc: SeuilDocument): Map<Id, number> {
+function countInstances(doc: HomeDocument): Map<Id, number> {
   const counts = new Map<Id, number>();
   for (const { kind, target } of Object.values(doc.placements)) {
     if (kind === 'instance') counts.set(target.id, (counts.get(target.id) ?? 0) + 1);

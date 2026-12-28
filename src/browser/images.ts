@@ -1,4 +1,4 @@
-// Images : lecture d'un fichier de l'ordinateur, et accès à celles que Seuil garde (« asset:… »).
+// Images : lecture d'un fichier de l'ordinateur, et accès à celles que Home S3W garde (« asset:… »).
 
 import { useEffect, useState } from 'react';
 import { isAssetRef } from '../domain/assets';

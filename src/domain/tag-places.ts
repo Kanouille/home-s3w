@@ -6,7 +6,7 @@
 // Le lieu d'un terme montre les portes de ses termes plus précis, puis des renvois vers tous les objets
 // qui portent ce terme ou un terme plus précis.
 
-import { DEFAULT_GRID, type Grid, type Id, type Placement, type Place, type SeuilDocument } from './document';
+import { DEFAULT_GRID, type Grid, type Id, type Placement, type Place, type HomeDocument } from './document';
 import { bodiesIn, growToFit, placeFloor } from './layout';
 import { generatedId } from './placements';
 import { fold } from './text';
@@ -23,10 +23,10 @@ export const termOf = (placeId: Id): Id | null =>
   placeId.startsWith(TERM) ? placeId.slice(TERM.length) : null;
 export const isTagPlace = (placeId: Id) => placeId === TAGS_ID || placeId.startsWith(TERM);
 
-const views = new WeakMap<SeuilDocument, SeuilDocument>();
+const views = new WeakMap<HomeDocument, HomeDocument>();
 
 /** Le document, augmenté des lieux de tags. Calculé une fois par état du document. */
-export function withTagPlaces(doc: SeuilDocument, tagsName = 'Tags'): SeuilDocument {
+export function withTagPlaces(doc: HomeDocument, tagsName = 'Tags'): HomeDocument {
   const known = views.get(doc);
   if (known) return known;
   const view = { ...doc, places: { ...doc.places }, placements: { ...doc.placements } };
@@ -91,6 +91,6 @@ export function withTagPlaces(doc: SeuilDocument, tagsName = 'Tags'): SeuilDocum
 }
 
 /** Nombre d'objets que montre le lieu d'un terme, portes de termes exclues. */
-export const countTagged = (view: SeuilDocument, termId: Id): number =>
+export const countTagged = (view: HomeDocument, termId: Id): number =>
   view.places[termPlaceId(termId)]?.placementIds.filter((id) => view.placements[id].kind === 'shortcut')
     .length ?? 0;

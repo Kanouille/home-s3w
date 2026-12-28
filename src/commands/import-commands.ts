@@ -1,7 +1,7 @@
 // Entrées en nombre : favoris et historique du navigateur, contacts et événements d'un fichier.
 
 import { identityOf } from '../domain/exchange/card';
-import { newId, newPlace, type Id, type Item, type SeuilDocument } from '../domain/document';
+import { newId, newPlace, type Id, type Item, type HomeDocument } from '../domain/document';
 import { cleanFields, MAX_TITLE, titleFor, typeOf } from '../domain/item-types';
 import { attach, placementsIn, placesWithin } from '../domain/placements';
 import { clip, fold } from '../domain/text';
@@ -43,7 +43,7 @@ const card = s.object({
   attendees: s.optional(s.list(s.string('courriel d’un participant'), 0)),
 });
 
-const itemsIn = (doc: SeuilDocument, placeId: Id): Item[] =>
+const itemsIn = (doc: HomeDocument, placeId: Id): Item[] =>
   placementsIn(doc, placeId).flatMap(({ target }) =>
     target.kind === 'item' && doc.items[target.id] ? [doc.items[target.id]] : [],
   );
@@ -51,7 +51,7 @@ const linksByUrl = (items: Item[]) =>
   new Map(items.filter((i) => i.type === 'link').map((item) => [String(item.fields.url), item]));
 
 /** Lieux directement derrière les portes d'un lieu, par nom (raccourcis exclus). */
-function placesByName(doc: SeuilDocument, parentId: Id): Map<string, Id> {
+function placesByName(doc: HomeDocument, parentId: Id): Map<string, Id> {
   const found = new Map<string, Id>();
   for (const { target, kind } of placementsIn(doc, parentId)) {
     if (kind !== 'instance' || target.kind !== 'place') continue;
@@ -62,7 +62,7 @@ function placesByName(doc: SeuilDocument, parentId: Id): Map<string, Id> {
 }
 
 function openPlace(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   known: Map<string, Id>,
   parentId: Id,
   rawName: string,
@@ -91,7 +91,7 @@ function readLink({ url, title, visits }: Page): Item | null {
     : null;
 }
 
-function addItem(doc: SeuilDocument, placeId: Id, item: Item) {
+function addItem(doc: HomeDocument, placeId: Id, item: Item) {
   doc.items[item.id] = item;
   attach(doc, placeId, { target: { kind: 'item', id: item.id }, kind: 'instance' });
 }
@@ -175,7 +175,7 @@ export const importCommands = {
       const contacts = new Map<string, Id>();
       const remember = (item: Item) => {
         if (item.type === 'location')
-          // Par nom, par adresse, ou « nom, adresse » : tel que Seuil l'écrit dans un agenda.
+          // Par nom, par adresse, ou « nom, adresse » : tel que Home S3W l'écrit dans un agenda.
           for (const name of [
             item.title,
             item.fields.address,

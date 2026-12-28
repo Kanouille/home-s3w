@@ -10,7 +10,7 @@ import {
   type Item,
   type Place,
   type Placement,
-  type SeuilDocument,
+  type HomeDocument,
   type Taggable,
   type Term,
 } from './document';
@@ -57,7 +57,7 @@ function table<T>(source: unknown, read: (id: Id, raw: Raw) => T | null): Record
   return result;
 }
 
-const readTaggable = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Taggable => ({
+const readTaggable = (id: Id, raw: Raw, terms: HomeDocument['terms']): Taggable => ({
   id,
   color: cleanColor(raw.color),
   image: cleanImage(raw.image),
@@ -67,7 +67,7 @@ const readTaggable = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Taggable
 const isFieldValue = (value: unknown): value is FieldValue =>
   ['string', 'number', 'boolean'].includes(typeof value) || (Array.isArray(value) && value.every(isId));
 
-function readItem(id: Id, raw: Raw, terms: SeuilDocument['terms']): Item | null {
+function readItem(id: Id, raw: Raw, terms: HomeDocument['terms']): Item | null {
   if (typeof raw.type !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(raw.type)) return null;
   const type = typeOf(raw.type);
   const source = isRecord(raw.fields) ? raw.fields : {};
@@ -90,7 +90,7 @@ function readItem(id: Id, raw: Raw, terms: SeuilDocument['terms']): Item | null 
   });
 }
 
-const readPlace = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Place =>
+const readPlace = (id: Id, raw: Raw, terms: HomeDocument['terms']): Place =>
   compact({
     ...readTaggable(id, raw, terms),
     name: clip(raw.name, MAX_TITLE) || 'Sans nom',
@@ -103,7 +103,7 @@ const readPlace = (id: Id, raw: Raw, terms: SeuilDocument['terms']): Place =>
     starts: cleanStarts(raw.starts),
   });
 
-function readPlacement(id: Id, raw: Raw, items: SeuilDocument['items']): Placement | null {
+function readPlacement(id: Id, raw: Raw, items: HomeDocument['items']): Placement | null {
   const target = isRecord(raw.target) ? raw.target : {};
   if ((target.kind !== 'item' && target.kind !== 'place') || !isId(target.id) || !isId(raw.placeId))
     return null;
@@ -158,14 +158,14 @@ function readTerms(source: unknown): Record<Id, Term> {
   return terms;
 }
 
-/** Lève une erreur si ce n'est pas un document Seuil v1 ; répare tout le reste. */
-export function sanitize(source: unknown): SeuilDocument {
+/** Lève une erreur si ce n'est pas un document Home S3W v1 ; répare tout le reste. */
+export function sanitize(source: unknown): HomeDocument {
   if (!isRecord(source) || source.format !== 'seuil' || source.version !== 1)
     throw new Error('unknown-format');
   if (!isId(source.homeId)) throw new Error('unknown-format');
   const terms = readTerms(source.terms);
   const items = table(source.items, (id, raw) => readItem(id, raw, terms));
-  const doc: SeuilDocument = {
+  const doc: HomeDocument = {
     format: 'seuil',
     version: 1,
     homeId: source.homeId,
@@ -179,7 +179,7 @@ export function sanitize(source: unknown): SeuilDocument {
   return doc;
 }
 
-function repair(doc: SeuilDocument): void {
+function repair(doc: HomeDocument): void {
   const exists = ({ target }: Placement) =>
     Object.hasOwn(target.kind === 'item' ? doc.items : doc.places, target.id);
   for (const placement of Object.values(doc.placements)) {
@@ -203,12 +203,12 @@ function repair(doc: SeuilDocument): void {
   adoptOrphans(doc);
 }
 
-function breakLoops(doc: SeuilDocument, startId: Id) {
+function breakLoops(doc: HomeDocument, startId: Id) {
   for (const placement of loopingInstances(doc, startId)) placement.kind = 'shortcut';
 }
 
 /** Les lieux que plus rien ne relie à l'Accueil y reçoivent une porte ; les éléments sans présence partent. */
-function adoptOrphans(doc: SeuilDocument) {
+function adoptOrphans(doc: HomeDocument) {
   const reachable = placesWithin(doc, doc.homeId);
   const contained = new Set(
     Object.values(doc.placements).flatMap((p) =>

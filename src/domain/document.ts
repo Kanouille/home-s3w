@@ -1,4 +1,4 @@
-// Le document : tout ce que Seuil enregistre, sous forme de données simples (JSON).
+// Le document : tout ce que Home S3W enregistre, sous forme de données simples (JSON).
 //
 // Quatre tables, reliées par des identifiants stables :
 //   items       les éléments (lien, photo, note…) : un type et des champs
@@ -129,7 +129,7 @@ export interface Term {
   note?: string;
 }
 
-export interface SeuilDocument {
+export interface HomeDocument {
   format: 'seuil';
   version: 1;
   /** Lieu de départ : l'Accueil. */
@@ -156,7 +156,7 @@ export function newPlace(name: string, id = newId()): Place {
   return { id, name, tags: [], placementIds: [], grid: { ...DEFAULT_GRID } };
 }
 
-export function emptyDocument(homeName = 'Accueil'): SeuilDocument {
+export function emptyDocument(homeName = 'Accueil'): HomeDocument {
   const home = newPlace(homeName);
   return {
     format: 'seuil',

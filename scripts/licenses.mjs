@@ -1,4 +1,4 @@
-// Greffon Vite : joint au paquet la licence de Seuil et celles des bibliothèques qu'il contient
+// Greffon Vite : joint au paquet la licence de Home S3W et celles des bibliothèques qu'il contient
 // vraiment, comme elles le demandent.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const authorOf = ({ author }) => (typeof author === 'string' ? author : (author?
 
 export function licenses() {
   return {
-    name: 'seuil-licenses',
+    name: 'home-s3w-licenses',
     apply: 'build',
     generateBundle(_, bundle) {
       const roots = new Set();
@@ -30,7 +30,7 @@ export function licenses() {
       notices.sort((a, b) => a.title.localeCompare(b.title));
       const rule = '\n\n' + '-'.repeat(72) + '\n\n';
       const source = [
-        `Seuil\n\n${readFileSync('LICENSE', 'utf8').trim()}`,
+        `Home S3W\n\n${readFileSync('LICENSE', 'utf8').trim()}`,
         'Bibliothèques incluses',
         ...notices.map(({ title, text }) => `${title}\n\n${text}`),
       ].join(rule);

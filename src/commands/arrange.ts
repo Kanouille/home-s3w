@@ -1,13 +1,13 @@
 // Poser des présences dans un lieu sans déranger les autres. Partagé par les commandes.
 
 import { blocksIn, positionOf, restOn, sameCell, type Spot } from '../domain/blocks';
-import type { Cell, Id, Placement, SeuilDocument } from '../domain/document';
+import type { Cell, Id, Placement, HomeDocument } from '../domain/document';
 import { cleanBlockCell, cleanCell } from '../domain/geometry';
 import { bodiesIn, inFloor, layOut, placeFloor, placeNear, spotOf, type Layout } from '../domain/layout';
 import { isBlock } from '../domain/placements';
 import { refuse } from './command';
 
-export const shownLayout = (doc: SeuilDocument, placeId: Id): Layout =>
+export const shownLayout = (doc: HomeDocument, placeId: Id): Layout =>
   layOut(bodiesIn(doc, placeId), placeFloor(doc, doc.places[placeId]));
 
 /** Où des présences sont montrées, à l'instant : à lire avant de les changer de lieu. */
@@ -18,7 +18,7 @@ export const spotsOf = (placements: readonly Placement[], shown: Layout): Map<Id
  * Enregistre les cases affichées. Tant que rien n'a été posé à la main, les cases sont automatiques :
  * sans cela, déplacer un élément ferait glisser les suivants. Le débordement, lui, reste automatique.
  */
-export function freeze(doc: SeuilDocument, placeId: Id, shown: Layout): void {
+export function freeze(doc: HomeDocument, placeId: Id, shown: Layout): void {
   const floor = placeFloor(doc, doc.places[placeId]);
   for (const [id, cell] of shown) {
     const placement = doc.placements[id];
@@ -31,7 +31,7 @@ export function freeze(doc: SeuilDocument, placeId: Id, shown: Layout): void {
 }
 
 /** Pose des présences du lieu au plus près des places voulues ; les autres restent où shown les montre. */
-export function settle(doc: SeuilDocument, placeId: Id, wanted: ReadonlyMap<Id, Spot>, shown: Layout): void {
+export function settle(doc: HomeDocument, placeId: Id, wanted: ReadonlyMap<Id, Spot>, shown: Layout): void {
   const floor = placeFloor(doc, doc.places[placeId]);
   freeze(doc, placeId, new Map([...shown].filter(([id]) => !wanted.has(id))));
   const cells: Layout = new Map();
@@ -66,7 +66,7 @@ export const readCellFor = (isBlockCell: boolean, value: Cell): Cell =>
  * avec elle. Sans disposition d'origine commune, toutes visent at et se rangent autour.
  */
 export function around(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   at: Spot,
   placements: readonly Placement[],
   origin: ReadonlyMap<Id, Spot> | null,

@@ -1,4 +1,4 @@
-// Événements au format iCalendar (.ics). Seuil enregistre des heures locales : les fuseaux sont
+// Événements au format iCalendar (.ics). Home S3W enregistre des heures locales : les fuseaux sont
 // convertis à la lecture, et les heures écrites en temps universel.
 
 import { addDays, fromDate, hasTime, toDate } from '../dates';
@@ -68,7 +68,7 @@ function offsetAt(clock: Intl.DateTimeFormat, time: number): number {
 
 interface Moment {
   date: string;
-  /** Fuseau que Seuil ne connaît pas : l'heure est gardée telle qu'écrite. */
+  /** Fuseau que Home S3W ne connaît pas : l'heure est gardée telle qu'écrite. */
   unknownZone?: string;
 }
 
@@ -106,7 +106,7 @@ function endOf(event: Component, start: string): string | undefined {
     last = hasTime(start) ? fromDate(new Date(time)) : addDays(start, Math.round(duration / 1440));
   }
   if (!last) return undefined;
-  // Une journée entière est notée jusqu'au lendemain ; Seuil note son dernier jour.
+  // Une journée entière est notée jusqu'au lendemain ; Home S3W note son dernier jour.
   if (!hasTime(last)) last = addDays(last, -1);
   return toDate(last) > toDate(start) ? last : undefined;
 }
@@ -243,7 +243,7 @@ export function writeEvents(
   return writeLines([
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Seuil//Seuil//FR',
+    'PRODID:-//Home S3W//Home S3W//FR',
     'CALSCALE:GREGORIAN',
     ...blocks,
     'END:VCALENDAR',

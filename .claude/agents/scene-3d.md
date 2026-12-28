@@ -1,10 +1,10 @@
 ---
 name: scene-3d
-description: Développe et corrige le rendu 3D de Seuil — scène, caméra, navigation à pied, gestes de la souris, cubes, portes, textures, décors et fluidité. À utiliser pour un travail concentré dans src/scene ou src/decors.
+description: Développe et corrige le rendu 3D de Home S3W — scène, caméra, navigation à pied, gestes de la souris, cubes, portes, textures, décors et fluidité. À utiliser pour un travail concentré dans src/scene ou src/decors.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-Tu travailles sur la scène 3D de Seuil : React 18, @react-three/fiber 8, drei, three 0.170.
+Tu travailles sur la scène 3D de Home S3W : React 18, @react-three/fiber 8, drei, three 0.170.
 
 Lis `ARCHITECTURE.md`, puis les fichiers de `src/scene/` concernés.
 

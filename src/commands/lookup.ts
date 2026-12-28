@@ -1,6 +1,6 @@
 // Accès aux objets désignés par une commande : refus si l'identifiant ne correspond à rien.
 
-import type { Id, Item, Place, Placement, SeuilDocument, TargetRef, Term } from '../domain/document';
+import type { Id, Item, Place, Placement, HomeDocument, TargetRef, Term } from '../domain/document';
 import { targetOf } from '../domain/placements';
 import { refuse } from './command';
 import { s } from './schema';
@@ -8,12 +8,12 @@ import { s } from './schema';
 const find = <T>(table: Record<Id, T>, id: Id): T =>
   Object.hasOwn(table, id) ? table[id] : refuse('not-found', id);
 
-export const getPlace = (doc: SeuilDocument, id: Id): Place => find(doc.places, id);
-export const getItem = (doc: SeuilDocument, id: Id): Item => find(doc.items, id);
-export const getTerm = (doc: SeuilDocument, id: Id): Term => find(doc.terms, id);
-export const getPlacements = (doc: SeuilDocument, ids: readonly Id[]): Placement[] =>
+export const getPlace = (doc: HomeDocument, id: Id): Place => find(doc.places, id);
+export const getItem = (doc: HomeDocument, id: Id): Item => find(doc.items, id);
+export const getTerm = (doc: HomeDocument, id: Id): Term => find(doc.terms, id);
+export const getPlacements = (doc: HomeDocument, ids: readonly Id[]): Placement[] =>
   [...new Set(ids)].map((id) => find(doc.placements, id));
-export const getTargets = (doc: SeuilDocument, targets: readonly TargetRef[]): (Item | Place)[] =>
+export const getTargets = (doc: HomeDocument, targets: readonly TargetRef[]): (Item | Place)[] =>
   targets.map((target) => targetOf(doc, target) ?? refuse('not-found', target.id));
 
 export const placementIds = s.list(s.id('identifiant de présence'));

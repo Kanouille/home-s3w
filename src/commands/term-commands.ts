@@ -1,6 +1,6 @@
 // Thésaurus. Un mot, terme préféré ou synonyme, ne désigne jamais qu'un seul terme.
 
-import { newId, type Id, type SeuilDocument, type Term } from '../domain/document';
+import { newId, type Id, type HomeDocument, type Term } from '../domain/document';
 import { MAX_LABEL } from '../domain/sanitize';
 import { clip, fold } from '../domain/text';
 import { findTerm, narrowerOf, wouldLoopTerm } from '../domain/thesaurus';
@@ -22,13 +22,13 @@ interface Relations {
   note?: string;
 }
 
-function readLabel(doc: SeuilDocument, word: string, own?: Id): string {
+function readLabel(doc: HomeDocument, word: string, own?: Id): string {
   const label = clip(word, MAX_LABEL) || refuse('name-missing');
   const holder = findTerm(doc.terms, label);
   return holder && holder.id !== own ? refuse('term-exists', holder.label) : label;
 }
 
-function setSynonyms(doc: SeuilDocument, term: Term, words: string[]) {
+function setSynonyms(doc: HomeDocument, term: Term, words: string[]) {
   const seen = new Set([fold(term.label)]);
   term.synonyms = words
     .filter((word) => word.trim())
@@ -36,7 +36,7 @@ function setSynonyms(doc: SeuilDocument, term: Term, words: string[]) {
     .filter((word) => !seen.has(fold(word)) && seen.add(fold(word)));
 }
 
-function setBroader(doc: SeuilDocument, term: Term, parents: Id[]) {
+function setBroader(doc: HomeDocument, term: Term, parents: Id[]) {
   term.broader = [];
   for (const id of new Set(parents)) {
     if (wouldLoopTerm(doc.terms, term.id, getTerm(doc, id).id)) refuse('term-loop', doc.terms[id].label);
@@ -45,7 +45,7 @@ function setBroader(doc: SeuilDocument, term: Term, parents: Id[]) {
 }
 
 /** L'association vaut dans les deux sens. */
-function setRelated(doc: SeuilDocument, term: Term, others: Id[]) {
+function setRelated(doc: HomeDocument, term: Term, others: Id[]) {
   const wanted = new Set(others.map((id) => getTerm(doc, id).id).filter((id) => id !== term.id));
   for (const id of term.related)
     if (!wanted.has(id)) doc.terms[id].related = doc.terms[id].related.filter((x) => x !== term.id);
@@ -53,7 +53,7 @@ function setRelated(doc: SeuilDocument, term: Term, others: Id[]) {
   term.related = [...wanted];
 }
 
-function applyRelations(doc: SeuilDocument, term: Term, { synonyms, broader, related, note }: Relations) {
+function applyRelations(doc: HomeDocument, term: Term, { synonyms, broader, related, note }: Relations) {
   if (synonyms) setSynonyms(doc, term, synonyms);
   if (broader) setBroader(doc, term, broader);
   if (related) setRelated(doc, term, related);
@@ -63,7 +63,7 @@ function applyRelations(doc: SeuilDocument, term: Term, { synonyms, broader, rel
 }
 
 /** Remplace un terme par d'autres sur tous les objets qui le portent. */
-function retag(doc: SeuilDocument, from: Id, to: Id[]) {
+function retag(doc: HomeDocument, from: Id, to: Id[]) {
   for (const object of [...Object.values(doc.items), ...Object.values(doc.places)]) {
     if (object.tags.includes(from))
       object.tags = [...new Set(object.tags.flatMap((id) => (id === from ? to : [id])))];

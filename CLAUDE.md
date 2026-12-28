@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Seuil : page d'accueil de navigateur en 3D (extension Chrome, Edge et Firefox). Des éléments rangés dans des lieux, reliés par des portes.
+Home S3W : page d'accueil de navigateur en 3D (extension Chrome, Edge et Firefox). Des éléments rangés dans des lieux, reliés par des portes.
 
 À lire avant de coder : [ARCHITECTURE.md](ARCHITECTURE.md) (vocabulaire, règles, recettes) et [CONTRIBUTING.md](CONTRIBUTING.md) (conventions). Ce fichier ne les répète pas.
 
@@ -40,7 +40,7 @@ export PATH=$HOME/.local/opt/node/bin:$PATH
 ## À ne pas casser
 
 - **Les données des utilisateurs.** Un champ nouveau est facultatif, nettoyé dans `domain/sanitize.ts`, et une donnée inconnue venue d'une version plus récente n'est pas détruite. Les données 0.x converties ne sont jamais effacées.
-- **Les identifiants.** Clés de stockage `seuil-*` et `marque-pages*`, identifiants Firefox `homepage@kanouille` et `homepage-essai@kanouille` : les changer coupe les gens de leurs données.
+- **Les identifiants.** Clés de stockage `seuil-*` et `marque-pages*`, identifiants Firefox `homepage@kanouille` et `homepage-essai@kanouille` : les changer coupe les gens de leurs données. De même `format: 'seuil'` et `'seuil-backup'`, la base IndexedDB `seuil` et les UID `@seuil` : ils gardent l'ancien nom du projet (ticket 009).
 - **Le chemin de `dist/`.** Chrome identifie une extension non empaquetée par son dossier. Le déplacer ou le renommer crée une extension vide : exporter une sauvegarde d'abord.
 - **Les permissions.** Une permission de plus se discute avec Harmonichts. Les accès aux sites restent facultatifs, demandés au moment utile.
 
@@ -56,7 +56,7 @@ Ce dépôt est destiné à devenir public.
 ## Git
 
 - Commit, push et publication seulement à la demande.
-- Message : `[Seuil 1.0] Sujet (ticket NNN)`, puis ce que ça change, en quelques lignes.
+- Message : `[Home S3W 1.0] Sujet (ticket NNN)`, puis ce que ça change, en quelques lignes.
 
 ## Agents et skills
 

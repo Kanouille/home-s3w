@@ -1,11 +1,11 @@
-# Versions de Seuil
+# Versions de Home S3W
 
 Toutes les évolutions du projet, de la première page de marque-pages à la réécriture en cours.
 
 - **Version en cours :** 1.0.0-beta.2 (28/12/2026), à l'essai.
 - **Version de tous les jours :** 0.29.0 (23/12/2026).
 
-Le projet s'est appelé *MarquePages* jusqu'au 19/12/2026 ; ses paquets, *S3WHome* puis *Homepage*, enfin *Seuil*.
+Le projet s'est appelé *MarquePages* jusqu'au 19/12/2026 ; ses paquets, *S3WHome* puis *Homepage*, puis *Seuil* jusqu'au 28/12/2026. Il s'appelle désormais *Home S3W* ; la 0.x garde le nom *Seuil*.
 
 **Numérotation** `MAJEURE.MINEURE.CORRECTIF` : un correctif ajuste l'existant, une mineure ajoute une fonction, une majeure se décide avec Harmonichts.
 
@@ -23,9 +23,14 @@ Idées de la 0.x non reprises en ticket ici : glisser un élément sur une porte
 
 ---
 
-# Seuil 1.0 — réécriture
+# Home S3W 1.0 — réécriture
 
-Cœur neuf, rendu 3D repris de la 0.29. Pendant les bêtas, l'extension s'appelle « Seuil 1.0 (essai) », porte le numéro 0.99.x et s'installe à côté de la 0.29 sans la remplacer.
+Cœur neuf, rendu 3D repris de la 0.29. Pendant les bêtas, l'extension s'appelle « Home S3W 1.0 (essai) » (« Seuil 1.0 (essai) » jusqu'à la beta.2), porte le numéro 0.99.x et s'installe à côté de la 0.29 sans la remplacer.
+
+## À venir (prochaine bêta)
+
+- **Seuil devient Home S3W** ([009](discussion/009-renommage-home-s3w.md)) : nom de l'extension, interface, paquets et fichiers de sauvegarde.
+- **Données :** rien ne change. Les sauvegardes existantes s'ouvrent telles quelles.
 
 ## 1.0.0-beta.2 — 28/12/2026
 

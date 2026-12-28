@@ -1,6 +1,6 @@
 ---
 name: nouveau-ticket
-description: Consigne une idée d'évolution de Seuil dans discussion/ et prépare les questions à trancher, sans coder. À utiliser quand Harmonichts décrit une idée, dit « note ça », « crée un ticket », ou veut affiner un ticket existant.
+description: Consigne une idée d'évolution de Home S3W dans discussion/ et prépare les questions à trancher, sans coder. À utiliser quand Harmonichts décrit une idée, dit « note ça », « crée un ticket », ou veut affiner un ticket existant.
 ---
 
 # Nouveau ticket

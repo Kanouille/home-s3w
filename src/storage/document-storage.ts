@@ -1,7 +1,7 @@
 // Enregistrement du document : chrome.storage dans l'extension, localStorage en développement.
 
 import { usedAssets } from '../domain/assets';
-import { emptyDocument, newId, type SeuilDocument } from '../domain/document';
+import { emptyDocument, newId, type HomeDocument } from '../domain/document';
 import { convertLegacy, isLegacy } from '../domain/legacy';
 import { sanitize } from '../domain/sanitize';
 import { collectUnused, putAssets } from './asset-storage';
@@ -22,7 +22,7 @@ async function read(key: string): Promise<unknown> {
   return JSON.parse(localStorage.getItem(key) ?? 'null');
 }
 
-export async function saveDocument(doc: SeuilDocument): Promise<void> {
+export async function saveDocument(doc: HomeDocument): Promise<void> {
   if (area) await area.set({ [KEY]: doc, [WRITER_KEY]: `${writer}:${++saves}` });
   else localStorage.setItem(KEY, JSON.stringify(doc));
 }
@@ -31,7 +31,7 @@ export async function saveDocument(doc: SeuilDocument): Promise<void> {
  * Document enregistré, sinon celui de Seuil 0.x converti, sinon un document vide. Un document présent
  * mais illisible lève une erreur : l'ouvrir vide ferait écraser les données au premier changement.
  */
-export async function loadDocument(): Promise<SeuilDocument> {
+export async function loadDocument(): Promise<HomeDocument> {
   const stored = await read(KEY);
   if (stored) {
     const doc = sanitize(stored);
@@ -53,7 +53,7 @@ export async function loadDocument(): Promise<SeuilDocument> {
 }
 
 /** Prévient quand un autre onglet, ou la fenêtre du bouton, enregistre le document. */
-export function onDocumentSaved(listener: (doc: SeuilDocument) => void): () => void {
+export function onDocumentSaved(listener: (doc: HomeDocument) => void): () => void {
   if (!area) return () => {};
   const handle = (changes: Record<string, chrome.storage.StorageChange>) => {
     if (!changes[KEY]?.newValue || String(changes[WRITER_KEY]?.newValue).startsWith(writer)) return;

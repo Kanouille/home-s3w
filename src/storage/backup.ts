@@ -1,7 +1,7 @@
 // Fichiers de sauvegarde : un document et ses images, en un seul JSON.
 
 import { usedAssets } from '../domain/assets';
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import { convertLegacy, isLegacy, type Converted } from '../domain/legacy';
 import { sanitize } from '../domain/sanitize';
 import { extractPlace } from '../domain/transfer';
@@ -15,7 +15,7 @@ export interface Backup extends Converted {
 }
 
 /** placeId : ne sauvegarder que ce lieu et son contenu. */
-export async function createBackup(doc: SeuilDocument, placeId?: Id): Promise<Backup> {
+export async function createBackup(doc: HomeDocument, placeId?: Id): Promise<Backup> {
   const document = placeId ? extractPlace(doc, placeId) : doc;
   return {
     format: 'seuil-backup',

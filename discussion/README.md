@@ -1,4 +1,4 @@
-# Tickets de Seuil 1.0
+# Tickets de Home S3W 1.0
 
 Un fichier par évolution, `NNN-titre-court.md`. L'idée y est d'abord consignée dans les mots d'Harmonichts, puis affinée avant de coder.
 
@@ -14,6 +14,7 @@ Un fichier par évolution, `NNN-titre-court.md`. L'idée y est d'abord consigné
 | [006](006-synchronisation-cloud.md) | Version hébergée, synchronisation | en affinage |
 | [007](007-version-mobile.md) | Version mobile | en affinage |
 | [008](008-navigation-a-pied.md) | Se déplacer à pied dans un lieu | réalisé (beta.2), à l'essai |
+| [009](009-renommage-home-s3w.md) | Renommer le projet « Home S3W » | réalisé |
 
 Les tickets de la 0.x ont leur propre numérotation : voir [RELEASE.md](../RELEASE.md).
 

@@ -2,7 +2,7 @@
 // s'applique tout de suite, et s'annule comme les autres.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Id, SeuilDocument, Term } from '../../domain/document';
+import type { Id, HomeDocument, Term } from '../../domain/document';
 import { countTagged } from '../../domain/tag-places';
 import { fold } from '../../domain/text';
 import { ancestorsOf, narrowerOf, topTerms, withNarrower } from '../../domain/thesaurus';
@@ -16,7 +16,7 @@ import { Icon } from '../Icon';
 import { TagChips, TermInput } from '../TagField';
 import { closeDialog, Modal } from './Modal';
 
-type Terms = SeuilDocument['terms'];
+type Terms = HomeDocument['terms'];
 const byLabel = (a: Term, b: Term) => a.label.localeCompare(b.label, 'fr');
 
 /** Termes à lister : l'arbre, ou les réponses à la recherche. Un terme à deux parents y est deux fois. */

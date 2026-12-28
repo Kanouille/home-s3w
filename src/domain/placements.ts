@@ -12,7 +12,7 @@ import {
   type Item,
   type Place,
   type Placement,
-  type SeuilDocument,
+  type HomeDocument,
   type TargetRef,
 } from './document';
 import { typeOf } from './item-types';
@@ -25,31 +25,31 @@ export const isGenerated = (placementId: Id) => placementId.startsWith(GENERATED
 
 export const sameTarget = (a: TargetRef, b: TargetRef) => a.kind === b.kind && a.id === b.id;
 
-export function targetOf(doc: SeuilDocument, target: TargetRef): Item | Place | undefined {
+export function targetOf(doc: HomeDocument, target: TargetRef): Item | Place | undefined {
   return target.kind === 'item' ? doc.items[target.id] : doc.places[target.id];
 }
 
-export function targetName(doc: SeuilDocument, target: TargetRef): string | undefined {
+export function targetName(doc: HomeDocument, target: TargetRef): string | undefined {
   return target.kind === 'item' ? doc.items[target.id]?.title : doc.places[target.id]?.name;
 }
 
-export const placementsIn = (doc: SeuilDocument, placeId: Id): Placement[] =>
+export const placementsIn = (doc: HomeDocument, placeId: Id): Placement[] =>
   (doc.places[placeId]?.placementIds ?? []).map((id) => doc.placements[id]);
 
 /** Présence d'un cube. Dans le lieu d'un tag, un cube n'est qu'un renvoi parmi d'autres, rangé comme eux. */
-export const isBlock = (doc: SeuilDocument, { id, target }: Placement) =>
+export const isBlock = (doc: HomeDocument, { id, target }: Placement) =>
   target.kind === 'item' && typeOf(doc.items[target.id]?.type ?? '')?.display === 'block' && !isGenerated(id);
 
-export const placementsOf = (doc: SeuilDocument, target: TargetRef): Placement[] =>
+export const placementsOf = (doc: HomeDocument, target: TargetRef): Placement[] =>
   Object.values(doc.placements).filter((placement) => sameTarget(placement.target, target));
 
-export const instancesOf = (doc: SeuilDocument, target: TargetRef): Placement[] =>
+export const instancesOf = (doc: HomeDocument, target: TargetRef): Placement[] =>
   placementsOf(doc, target).filter((placement) => placement.kind === 'instance');
 
-export const isBroken = (doc: SeuilDocument, placement: Placement) => !targetOf(doc, placement.target);
+export const isBroken = (doc: HomeDocument, placement: Placement) => !targetOf(doc, placement.target);
 
 /** Lieux contenus dans rootId, à toute profondeur, lui compris (raccourcis non suivis). */
-export function placesWithin(doc: SeuilDocument, rootId: Id): Set<Id> {
+export function placesWithin(doc: HomeDocument, rootId: Id): Set<Id> {
   const seen = new Set<Id>([rootId]);
   // Un Set se parcourt en incluant ce qu'on y ajoute en route.
   for (const placeId of seen) {
@@ -61,7 +61,7 @@ export function placesWithin(doc: SeuilDocument, rootId: Id): Set<Id> {
 }
 
 /** Instances de lieux qui ramènent à un lieu déjà traversé depuis startId. Vide dans un document sain. */
-export function loopingInstances(doc: SeuilDocument, startId: Id): Placement[] {
+export function loopingInstances(doc: HomeDocument, startId: Id): Placement[] {
   const looping: Placement[] = [];
   const done = new Set<Id>();
   const open = new Set<Id>();
@@ -89,11 +89,11 @@ export function loopingInstances(doc: SeuilDocument, startId: Id): Placement[] {
 }
 
 /** Poser le lieu targetId dans placeId formerait-il une boucle ? */
-export const wouldLoop = (doc: SeuilDocument, targetId: Id, placeId: Id) =>
+export const wouldLoop = (doc: HomeDocument, targetId: Id, placeId: Id) =>
   placesWithin(doc, targetId).has(placeId);
 
 export function attach(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   placeId: Id,
   placement: Omit<Placement, 'id' | 'placeId'>,
 ): Placement {
@@ -103,7 +103,7 @@ export function attach(
   return doc.placements[created.id];
 }
 
-export function moveTo(doc: SeuilDocument, placementId: Id, placeId: Id): void {
+export function moveTo(doc: HomeDocument, placementId: Id, placeId: Id): void {
   const placement = doc.placements[placementId];
   unlist(doc, placement);
   placement.placeId = placeId;
@@ -113,7 +113,7 @@ export function moveTo(doc: SeuilDocument, placementId: Id, placeId: Id): void {
   doc.places[placeId].placementIds.push(placementId);
 }
 
-function unlist(doc: SeuilDocument, placement: Placement) {
+function unlist(doc: HomeDocument, placement: Placement) {
   const place = doc.places[placement.placeId];
   const index = place?.placementIds.indexOf(placement.id) ?? -1;
   if (index >= 0) place.placementIds.splice(index, 1);
@@ -129,7 +129,7 @@ export interface Removal {
  * Retire des présences. Un objet qui perd sa dernière instance disparaît ; un lieu emporte alors
  * ses propres présences, de proche en proche. Les raccourcis vers un objet disparu restent, rompus.
  */
-export function detach(doc: SeuilDocument, placementIds: readonly Id[]): Removal {
+export function detach(doc: HomeDocument, placementIds: readonly Id[]): Removal {
   const removal: Removal = { placements: 0, items: 0, places: 0 };
   // Nombre d'instances par objet, compté une fois : sans cela, vider un grand lieu serait quadratique.
   const instances = new Map<Id, number>();

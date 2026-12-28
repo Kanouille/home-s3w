@@ -1,4 +1,4 @@
-// Fiche lue dans un fichier vCard ou iCalendar, et ce qu'elle devient dans Seuil. Rien n'est perdu en
+// Fiche lue dans un fichier vCard ou iCalendar, et ce qu'elle devient dans Home S3W. Rien n'est perdu en
 // silence : ce que les champs d'une fiche ne peuvent pas recevoir est gardé dans ses notes.
 
 import { cleanFields, MAX_TITLE, typeOf } from '../item-types';
@@ -62,7 +62,7 @@ export function toDraft(card: ReadCard, labelOf: (key: string) => string): CardD
   };
 }
 
-/** Identifiant d'une fiche dans les fichiers échangés : le sien si elle en vient, sinon celui de Seuil. */
+/** Identifiant d'une fiche dans les fichiers échangés : le sien si elle en vient, sinon celui de Home S3W. */
 export const uidOf = ({ id, fields }: Pick<Item, 'id' | 'fields'>) => String(fields.uid ?? `${id}@seuil`);
 
 const digits = (phone: unknown) => String(phone ?? '').replace(/\D/g, '');

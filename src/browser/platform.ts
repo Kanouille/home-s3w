@@ -33,7 +33,7 @@ export async function askPermission(name: 'bookmarks' | 'history'): Promise<Perm
   try {
     if (!(await extension.permissions.request({ permissions: [name] }))) return 'refused';
   } catch (error) {
-    console.error('[Seuil] permissions.request', error);
+    console.error('[Home S3W] permissions.request', error);
     return 'outdated';
   }
   return extension[name] ? 'granted' : 'reload';

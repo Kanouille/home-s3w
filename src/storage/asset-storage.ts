@@ -1,4 +1,4 @@
-// Images enregistrées par Seuil, hors du document : une base IndexedDB, une entrée par empreinte.
+// Images enregistrées par Home S3W, hors du document : une base IndexedDB, une entrée par empreinte.
 
 import { assetRef, isAssetRef, isDataImage } from '../domain/assets';
 

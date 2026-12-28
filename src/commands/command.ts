@@ -1,7 +1,7 @@
 // Une commande est la seule façon de modifier le document. Elle porte un nom, des paramètres décrits,
 // et rend un résultat. Elle ignore tout de l'écran : menus, raccourcis, souris et agent appellent les mêmes.
 
-import type { SeuilDocument } from '../domain/document';
+import type { HomeDocument } from '../domain/document';
 import type { Schema } from './schema';
 
 /** Motifs de refus. L'interface les traduit (src/messages), un agent les lit tels quels. */
@@ -41,7 +41,7 @@ export interface Command<Params, Value> {
   /** Faux : le lieu ne s'agrandit pas de lui-même après la commande (dimensions choisies à la main). */
   growsPlaces?: boolean;
   /** Modifie le brouillon doc, ou refuse. Rien n'est gardé d'une commande refusée. */
-  run(doc: SeuilDocument, params: Params): Value;
+  run(doc: HomeDocument, params: Params): Value;
 }
 
 /** N'a d'effet que sur les types : lie ceux des paramètres à leur description. */

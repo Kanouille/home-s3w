@@ -2,10 +2,10 @@
 // Une relation n'est enregistrée que d'un côté (l'événement connaît ses participants) et se lit des
 // deux. Seule « related » est réciproque : elle est enregistrée aux deux bouts.
 
-import type { Id, Item, SeuilDocument } from './document';
+import type { Id, Item, HomeDocument } from './document';
 import { typeOf, type FieldDefinition } from './item-types';
 
-type Items = SeuilDocument['items'];
+type Items = HomeDocument['items'];
 
 export const relationFields = (type: string): FieldDefinition[] =>
   typeOf(type)?.fields.filter(({ kind }) => kind === 'relation') ?? [];

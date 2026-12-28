@@ -1,6 +1,6 @@
 // Éléments et ce qu'ils partagent avec les lieux : apparence, tags, suppression partout.
 
-import type { FieldValue, Id, Item, SeuilDocument, Taggable } from '../domain/document';
+import type { FieldValue, Id, Item, HomeDocument, Taggable } from '../domain/document';
 import { newId } from '../domain/document';
 import type { Spot } from '../domain/blocks';
 import { cleanImage } from '../domain/assets';
@@ -39,7 +39,7 @@ const linksOf = (item: Item): Record<string, Id[]> =>
   Object.fromEntries(relationFields(item.type).map(({ key }) => [key, [...linkedIds(item, key)]]));
 
 /** Vérifie les relations d'un élément, puis les reporte à l'autre bout si elles sont réciproques. */
-function saveLinks(doc: SeuilDocument, item: Item, before?: Record<string, Id[]>) {
+function saveLinks(doc: HomeDocument, item: Item, before?: Record<string, Id[]>) {
   for (const field of relationFields(item.type)) {
     const wrong = linkedIds(item, field.key).find((id) => !canLink(doc.items, item.id, field, id));
     if (wrong) refuse('field-invalid', field.key);
@@ -156,7 +156,7 @@ export const objectCommands = {
     summary:
       'Supprime des éléments ou des lieux partout où ils sont présents. Les raccourcis vers eux sont rompus.',
     params: s.object({ targets: targetRefs }),
-    run(doc: SeuilDocument, { targets }) {
+    run(doc: HomeDocument, { targets }) {
       getTargets(doc, targets);
       if (targets.some(({ id }) => id === doc.homeId)) refuse('home-is-permanent');
       return detach(

@@ -1,6 +1,6 @@
 // Actions communes à tous les objets, quel que soit leur type : elles portent sur leurs présences.
 
-import type { Id, Placement, SeuilDocument } from '../domain/document';
+import type { Id, Placement, HomeDocument } from '../domain/document';
 import type { Spot } from '../domain/blocks';
 import {
   cleanAngle,
@@ -20,7 +20,7 @@ import { s } from './schema';
 
 /** Refuse ce que le lieu ne peut pas recevoir. */
 function checkAccepts(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   placeId: Id,
   placements: readonly Placement[],
   kind?: Placement['kind'],
@@ -33,7 +33,7 @@ function checkAccepts(
 }
 
 /** Disposition commune d'origine, si toutes les présences viennent du même lieu. */
-function commonSpots(doc: SeuilDocument, placements: readonly Placement[]): Map<Id, Spot> | null {
+function commonSpots(doc: HomeDocument, placements: readonly Placement[]): Map<Id, Spot> | null {
   const placeId = placements[0]?.placeId;
   return placements.every((p) => p.placeId === placeId)
     ? spotsOf(placements, shownLayout(doc, placeId))
@@ -48,7 +48,7 @@ function byPlace(placements: readonly Placement[]): Map<Id, Placement[]> {
 }
 
 /** Applique un changement d'encombrement ; chacun garde sa case si elle suffit, sinon la plus proche. */
-function refit(doc: SeuilDocument, placements: readonly Placement[], change: (placement: Placement) => void) {
+function refit(doc: HomeDocument, placements: readonly Placement[], change: (placement: Placement) => void) {
   for (const [placeId, group] of byPlace(placements)) {
     const shown = shownLayout(doc, placeId);
     const spots = spotsOf(group, shown);
@@ -59,7 +59,7 @@ function refit(doc: SeuilDocument, placements: readonly Placement[], change: (pl
 
 /** Nouvelles présences des mêmes objets dans un autre lieu, mêmes taille, forme et orientation. */
 function addPresences(
-  doc: SeuilDocument,
+  doc: HomeDocument,
   ids: Id[],
   placeId: Id,
   kind: Placement['kind'],

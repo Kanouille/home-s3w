@@ -1,7 +1,7 @@
-// Images gardées par Seuil. Le document n'en contient que la référence (« asset:<empreinte> ») :
+// Images gardées par Home S3W. Le document n'en contient que la référence (« asset:<empreinte> ») :
 // il reste léger à copier, à annuler et à enregistrer. Le contenu vit dans storage/asset-storage.ts.
 
-import type { Id, SeuilDocument } from './document';
+import type { Id, HomeDocument } from './document';
 import { typeOf } from './item-types';
 import { normalizeUrl } from './urls';
 
@@ -42,7 +42,7 @@ function cyrb53(text: string, seed: number): string {
 }
 
 /** Toutes les images enregistrées dont le document a besoin. */
-export function usedAssets(doc: SeuilDocument): Set<Id> {
+export function usedAssets(doc: HomeDocument): Set<Id> {
   const refs = new Set<Id>();
   const add = (value: unknown) => {
     if (isAssetRef(value)) refs.add(value);

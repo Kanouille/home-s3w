@@ -36,7 +36,7 @@ export async function askCards() {
     // Le contenu fait foi, pas l'extension.
     cards = [...readContacts(text), ...readEvents(text)];
   } catch (error) {
-    console.error('[Seuil] fiches', error);
+    console.error('[Home S3W] fiches', error);
   }
   if (cards.length) openDialog({ kind: 'cards', cards, name: file.name.replace(/\.[^.]+$/, '') });
   else flash(t.exchange.nothing, 5000);
@@ -45,7 +45,7 @@ export async function askCards() {
 const labelOf = (key: string) =>
   t.exchange.extraLabels[key] ?? fieldLabels[key] ?? relationLabels[key]?.[0] ?? key;
 
-/** Photo gardée par Seuil ; illisible, la fiche s'en passe. */
+/** Photo gardée par Home S3W ; illisible, la fiche s'en passe. */
 async function keepPhoto(photo: string | undefined): Promise<string | undefined> {
   if (!photo) return undefined;
   try {
@@ -53,7 +53,7 @@ async function keepPhoto(photo: string | undefined): Promise<string | undefined>
     const type = photo.slice(5, photo.indexOf(';'));
     return await keepFile(new File([bytes], 'photo', { type }), STYLE_SIDE);
   } catch (error) {
-    console.warn('[Seuil] photo de contact', error);
+    console.warn('[Home S3W] photo de contact', error);
     return undefined;
   }
 }
@@ -119,7 +119,7 @@ async function photoOf({ image }: Item): Promise<string | undefined> {
     const jpeg = await blobToJpeg(await (await fetch(source)).blob(), STYLE_SIDE);
     return jpeg.slice(jpeg.indexOf(',') + 1);
   } catch (error) {
-    console.warn('[Seuil] photo de contact', error);
+    console.warn('[Home S3W] photo de contact', error);
     return undefined;
   }
 }

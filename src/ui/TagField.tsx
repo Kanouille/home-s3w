@@ -1,7 +1,7 @@
 // Saisie et affichage des tags : suggestions du thésaurus, pastilles cliquables.
 
 import type { ReactNode } from 'react';
-import type { Id, SeuilDocument } from '../domain/document';
+import type { Id, HomeDocument } from '../domain/document';
 import { fold } from '../domain/text';
 import { t } from '../messages/fr';
 import { goToTerm } from '../state/actions';
@@ -14,7 +14,7 @@ const MAX_OPTIONS = 6;
 
 /** Termes qui répondent au texte saisi, ceux qui commencent par lui d'abord ; puis, si permis, un terme neuf. */
 function optionsFor(
-  terms: SeuilDocument['terms'],
+  terms: HomeDocument['terms'],
   text: string,
   exclude: ReadonlySet<TagRef>,
   allowNew: boolean,

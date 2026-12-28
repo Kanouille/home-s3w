@@ -3,7 +3,7 @@
 // que ce qu'il modifie.
 
 import { produce, setAutoFreeze } from 'immer';
-import type { Cell, Id, SeuilDocument } from '../domain/document';
+import type { Cell, Id, HomeDocument } from '../domain/document';
 import { bodiesIn, growToFit, overflowOf, placeFloor } from '../domain/layout';
 import { graft } from '../domain/transfer';
 import { attach } from '../domain/placements';
@@ -18,7 +18,7 @@ setAutoFreeze(true);
 export type Author = 'user' | 'agent' | 'external';
 
 export interface Step {
-  before: SeuilDocument;
+  before: HomeDocument;
   author: Author;
   /** Commandes exécutées dans ce pas, ou nature du remplacement (« import », « external »…). */
   labels: string[];
@@ -36,13 +36,13 @@ const HISTORY_LIMIT = 100;
 export class Session {
   private past: Step[] = [];
   private future: Step[] = [];
-  private listeners = new Set<(doc: SeuilDocument, origin: Author) => void>();
+  private listeners = new Set<(doc: HomeDocument, origin: Author) => void>();
   /** Pas en cours de transaction : ses commandes s'y ajoutent au lieu d'en ouvrir un chacune. */
   private open: Step | null = null;
 
-  constructor(private current: SeuilDocument) {}
+  constructor(private current: HomeDocument) {}
 
-  get document(): SeuilDocument {
+  get document(): HomeDocument {
     return this.current;
   }
 
@@ -55,7 +55,7 @@ export class Session {
   }
 
   /** origin : « external » quand le changement vient du stockage (il n'est pas à enregistrer de nouveau). */
-  subscribe(listener: (doc: SeuilDocument, origin: Author) => void): () => void {
+  subscribe(listener: (doc: HomeDocument, origin: Author) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -84,7 +84,7 @@ export class Session {
 
   /** Ajoute un document comme nouveau lieu de parentId. Renvoie l'identifiant du lieu. */
   importPlace(
-    source: SeuilDocument,
+    source: HomeDocument,
     parentId: Id,
     name = source.places[source.homeId].name,
     at?: Cell,
@@ -108,7 +108,7 @@ export class Session {
   }
 
   /** Remplace tout le document : restauration, ou modification faite dans un autre onglet. */
-  replace(doc: SeuilDocument, label: string, author: Author = 'user'): void {
+  replace(doc: HomeDocument, label: string, author: Author = 'user'): void {
     this.attempt(author, () => this.advance(label, doc, false));
   }
 
@@ -166,7 +166,7 @@ export class Session {
     return value;
   }
 
-  private advance(label: string, next: SeuilDocument, grows: boolean): void {
+  private advance(label: string, next: HomeDocument, grows: boolean): void {
     if (next === this.current) return;
     this.current = grows ? growFullPlaces(this.current, next) : next;
     this.open?.labels.push(label);
@@ -178,7 +178,7 @@ export class Session {
 }
 
 /** Un lieu qui déborde plus qu'avant s'agrandit jusqu'à ce que tout tienne. Il ne rétrécit jamais. */
-function growFullPlaces(before: SeuilDocument, after: SeuilDocument): SeuilDocument {
+function growFullPlaces(before: HomeDocument, after: HomeDocument): HomeDocument {
   const touched = new Set<Id>();
   for (const [id, placement] of Object.entries(after.placements)) {
     if (before.placements[id] !== placement) touched.add(placement.placeId);
